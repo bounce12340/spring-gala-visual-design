@@ -1,6 +1,6 @@
 # 新春年會視覺設計系統
 
-*Spring Gala Visual Design System* · v1.3.0
+*Spring Gala Visual Design System* · v2.0.0
 
 一套為企業新春年會、尾牙、春酒及相關活動設計的可重複使用 AI 技能（Agent Skill）。將實際設計與反覆修訂經驗整理為一致的視覺規範、標準版型、精確修改流程與交付驗收機制。
 
@@ -46,6 +46,24 @@
 
 ## v1.3.0 視覺素材與可重現性
 新增 [Design Tokens](assets/design-tokens.json)、[八份可編輯 SVG 候選母版](assets/templates/README.md)、[混合式渲染](references/hybrid-rendering.md) 及 [視覺案例](references/visual-examples.md)。母版為原創簡化示例，非核准的實際年會素材。精確文案優先由排版工具處理，圖像模型負責插畫，禁止因技能名稱自動新增新春意象或活動資訊。
+
+## v2.0.0 完整視覺設計系統
+本版新增確定性 SVG 文字渲染、Skill 結構檢查、回歸單元測試、可重現白名單封裝與 GitHub Actions CI。核心技能依舊不依賴 Python、特定 Agent 或圖片 API。
+
+### 選用工具
+```sh
+python -m pip install -r requirements-dev.txt
+python scripts/validate-skill.py
+python -m unittest discover -s tests -p 'test_*.py'
+python scripts/render-template.py examples/render-prize.json prize.svg
+python scripts/render-template.py examples/render-game.json game.svg
+python scripts/build-package.py
+```
+輸出 `dist/SKILL.standalone.md` 與 `dist/spring-gala-visual-design.zip`（由封裝工具或 CI 建立）；SVG 欄位替換不等同實際圖片驗收。正式交付仍依 G1–G3 與 90 分門檻。
+- [系統驗證](references/system-verification.md)
+- [驗證矩陣](tests/verification-matrix.md)
+- [工具使用說明](scripts/README.md)
+- [貢獻規範](CONTRIBUTING.md)／[安全規範](SECURITY.md)
 
 ## 核心設計原則
 
@@ -113,4 +131,4 @@ git clone https://github.com/bounce12340/spring-gala-visual-design.git
 
 ## English summary
 
-Version 1.2.0 adds three quality gates, weighted evaluation, critical/major defect blocking, evidence-based review, and regression checks. A portable, vendor-neutral Agent Skill following the Agent Skills open format for corporate spring galas and year-end celebrations. It prioritizes elegant yet playful design, readable Traditional Chinese typography, warm ivory backgrounds, restrained decoration, consistent templates, precise edits and visual quality assurance. The repository contains instructions and templates, not a standalone image renderer. The primary documentation is written in Traditional Chinese.
+Version 1.2.0 adds three quality gates, weighted evaluation, critical/major defect blocking, evidence-based review, and regression checks. A portable, vendor-neutral Agent Skill following the Agent Skills open format for corporate spring galas and year-end celebrations. It prioritizes elegant yet playful design, readable Traditional Chinese typography, warm ivory backgrounds, restrained decoration, consistent templates, precise edits and visual quality assurance. Version 2.0 adds an optional deterministic SVG text renderer, structural checks, regression tests and reproducible packaging; it does not bundle an AI image-generation engine. The primary documentation is written in Traditional Chinese.
