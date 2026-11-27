@@ -1,0 +1,26 @@
+{
+  "template": "prize-announcement",
+  "revision": "fictional-reference-v1",
+  "status": "candidate",
+  "approval_evidence": null,
+  "source": "originals/example.png",
+  "sha256": "REPLACE_WITH_LOCAL_SHA256",
+  "size": [
+    1600,
+    900
+  ],
+  "fields": {
+    "stage": "第一關結束",
+    "title": "本關獲得獎金",
+    "amount": "$10,000"
+  },
+  "editable": {
+    "amount": [
+      260,
+      383,
+      1080,
+      259
+    ]
+  },
+  "note": "虛構欄位示例，需自行提供本機原圖及雜湊，不可直接標 approved"
+}
