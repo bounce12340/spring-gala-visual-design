@@ -2,7 +2,7 @@
 name: spring-gala-visual-design
 description: 新春年會視覺設計系統。Create or revise elegant, playful, readable corporate gala visuals including event covers, game rules, flow diagrams, prize announcements, and food or queue signs. Use when asked for 年會、春酒、尾牙、抽獎、頒獎、團體遊戲、領取動線 or matching an approved gala graphic.
 metadata:
-  version: "1.2.0"
+  version: "1.3.0"
   language: zh-TW
 ---
 
@@ -33,6 +33,12 @@ Spring Gala Visual Design System
 - 可按 [報告格式](schemas/qa-report.schema.json) 內部記錄；選用程式見 [工具說明](scripts/README.md)，不需安裝即可按規範人工執行。分數計算程式不代表實際視覺驗證。
 - 無法檢視或必要項目未驗證，標 not_verified；有已知錯誤則 fail。兩者都不得宣稱正式交付合格。使用者確認與 Agent 驗收獨立；僅使用者確認才標 approved。
 - 持續沉澱依 [回饋規範](references/feedback-protocol.md) 執行，不將一次性年度內容變成永久偏好，不未經授權修改或公開 repository。
+
+## 可重現視覺與混合式渲染（v1.3.0）
+- 先鎖定當前任務類型、逐字文案、數字、圖示、母版與輸出數量。不得因技能名稱自動添加生肖、梅花、燈籠、公司、時間或地點。
+- 使用 [設計參數](assets/design-tokens.json) 與 [SVG 候選母版](assets/templates/README.md) 作為可重現基礎，使用者已核准母版優先。
+- 精確文字優先可控排版，插畫與文字分層；依 [混合式渲染](references/hybrid-rendering.md) 執行。無程式環境可依規範手動操作。
+- 生成後核對完整內容契約；題材錯置或擅加活動事實屬 Critical，不得交付。候選母版不等同核准成品。
 
 ## 執行順序
 1. G1：判斷用途（投影、印刷、社群等）及建立內容清單。優先使用當前需求和指定圖，只有缺少會實質改變成品的資訊才詢問。
