@@ -10,7 +10,7 @@ REFERENCES = (
     "design-system", "templates", "workflows", "quality-checklist",
     "preferences-and-anti-patterns", "agent-portability", "quality-gates",
     "evaluation-rubric", "defect-classification", "reviewer-protocol",
-    "regression-testing", "feedback-protocol", "hybrid-rendering", "visual-examples", "system-verification",
+    "regression-testing", "feedback-protocol", "hybrid-rendering", "visual-examples", "system-verification", "layered-rendering", "master-registry",
 )
 TEMPLATES = ("event-cover","prize-announcement","prize-ranking","game-rules",
              "game-video","event-flow","queue-guidance","general-notice")
@@ -26,7 +26,11 @@ FILES = [
     "tests/test_quality.py", "tests/test_system.py", "tests/verification-matrix.md",
     "scripts/README.md", "scripts/evaluate-quality.py", "scripts/validate-content.py",
     "scripts/render-template.py", "scripts/validate-skill.py", "scripts/build-package.py",
-    "requirements-dev.txt",
+    "requirements-dev.txt", "requirements-layered.txt",
+    "assets/layered/README.md", "assets/layered/layouts.json",
+    "assets/layered/prize-announcement.svg", "assets/layered/game-rules.svg",
+    "examples/layered-prize.json", "examples/layered-game.json", "examples/master-registry.json",
+    "scripts/render-layered.py", "tests/test_layered.py", "tests/visual-regression-v21.md",
 ]
 
 
