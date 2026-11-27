@@ -1,0 +1,35 @@
+{
+  "year": null,
+  "template": "prize-announcement",
+  "canvas": {
+    "aspect_ratio": "16:9",
+    "width": 1920,
+    "height": 1080,
+    "background": "#FBF6EA"
+  },
+  "content": {
+    "title": "個人獎",
+    "currency": "TWD",
+    "awards": [
+      {
+        "rank": "個人獎",
+        "amount": 5000,
+        "breakdown": [
+          {
+            "label": "禮券",
+            "amount": 3000
+          },
+          {
+            "label": "現金",
+            "amount": 2000
+          }
+        ]
+      }
+    ]
+  },
+  "constraints": {
+    "output_count": 1,
+    "allow_extra_text": false,
+    "verify_all_numbers": true
+  }
+}
