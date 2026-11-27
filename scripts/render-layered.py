@@ -6,6 +6,8 @@ import io
 import json
 import re
 import sys
+import shutil
+import subprocess
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from PIL import Image, ImageDraw, ImageFont
@@ -198,13 +200,25 @@ def svg_fields(tree):
 
 
 def png_bytes(report, face):
+    spec = load_layouts()["templates"][report["template"]]
+    source = (ART/spec["art"]).read_bytes()
     try:
         import cairosvg
-    except ImportError as exc:
-        raise ValueError("PNG output requires optional CairoSVG") from exc
-    spec = load_layouts()["templates"][report["template"]]
-    art = cairosvg.svg2png(bytestring=(ART/spec["art"]).read_bytes(),unsafe=False)
+    except ImportError:
+        # Only fixed, built-in artwork is passed to the local rasterizer.
+        binary = shutil.which("magick")
+        if not binary:
+            raise ValueError("PNG output requires CairoSVG or local ImageMagick")
+        proc = subprocess.run([binary,"svg:-","png:-"], input=source,
+                              capture_output=True, timeout=30, check=False)
+        if proc.returncode:
+            raise ValueError("Local SVG rasterizer failed: "+proc.stderr.decode(errors="replace")[:400])
+        art = proc.stdout
+    else:
+        art = cairosvg.svg2png(bytestring=source,unsafe=False)
     im = Image.open(io.BytesIO(art)).convert("RGBA")
+    if im.size != (report["canvas"]["width"], report["canvas"]["height"]):
+        raise ValueError("Raster artwork dimensions do not match layout")
     draw = ImageDraw.Draw(im)
     for f in report["fields"].values():
         font = face.font(f["size"])
