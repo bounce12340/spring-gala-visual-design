@@ -1,0 +1,20 @@
+{
+  "masters": [
+    {
+      "template_id": "prize-announcement",
+      "revision": "2.1.0",
+      "status": "candidate",
+      "source": "assets/layered/prize-announcement.svg",
+      "sha256": null,
+      "approval_evidence": null
+    },
+    {
+      "template_id": "game-rules",
+      "revision": "2.1.0",
+      "status": "candidate",
+      "source": "assets/layered/game-rules.svg",
+      "sha256": null,
+      "approval_evidence": null
+    }
+  ]
+}
