@@ -32,3 +32,10 @@ python -m pip install -r requirements-layered.txt
 python scripts/render-layered.py examples/layered-game.json game.svg --font "/path/to/font.ttc" --font-index 0 --png game.png --report game-layout.json
 ``
 示例路徑及 index 須替換為實際值；可用 fc-match 查詢。本工具以同一字型量測及 raster 合成，SVG 仍可能因目標環境字型替換而有差異。輸出路徑須不存在；所有欄位必須完整，溢出或缺字即拒絕。layout report 是技術證據，不是 QA 合格報告；compare_revision 可比對允許欄位與可選 PNG 安全盒之外像素。若 PNG 缺依賴，不假裝已渲染。測試可透過 GALA_TEST_FONT 與 GALA_TEST_FONT_INDEX 指定字型；若缺合適字型，相關測試明確 skip，不得算成通過。
+
+## v2.2 私有原圖重用與補丁（選用）
+先按 fidelity-routing 建立私有 manifest 與 request；完整範例欄位見 examples/private-master-manifest.json。補丁須自行準備與目視確認，工具不會自動修補原圖或辨識文字。
+```sh
+python scripts/replay-master.py private/manifest.json private/request.json output.png --report evidence.json
+``
+相同欄位、來源、版型及版本則逐位元重用原檔；有變更必須逐欄提供綁定來源雜湊、舊值、新值與補丁雜湊的 PNG，工具只允許在登錄矩形內貼合。候選需明確允許預覽；有批准證據欄位也不代表工具可核實使用者批准。輸出 evidence 預設未完成內容及視覺審查。不得將私有素材提交公開。
