@@ -1,10 +1,24 @@
 # 新春年會視覺設計系統
 
-*Spring Gala Visual Design System* · v1.0.0
+*Spring Gala Visual Design System* · v1.1.0
 
 一套為企業新春年會、尾牙、春酒及相關活動設計的可重複使用 AI 技能（Agent Skill）。將實際設計與反覆修訂經驗整理為一致的視覺規範、標準版型、精確修改流程與交付驗收機制。
 
 > 典雅而不失可愛，精緻而不過度華麗，簡潔而不失資訊完整。
+
+## 跨 Agent 通用設計
+
+本技能遵循 [Agent Skills 開放規格](https://agentskills.io/specification)，採用標準 YAML frontmatter 與 Markdown 指令，核心不依賴特定模型、圖片生成服務或外掛。
+
+| AI Agent | 建議使用方式 |
+|---|---|
+| OpenAI Codex | 放入工作區 `.agents/skills/spring-gala-visual-design/` |
+| Claude Code | 放入工作區 `.claude/skills/spring-gala-visual-design/` |
+| GitHub Copilot | 放入工作區 `.github/skills/spring-gala-visual-design/` |
+| Cursor | 放入工作區 `.agents/skills/` 或 `.cursor/skills/` 下同名目錄 |
+| ChatGPT、Gemini 及其他 Agent | 依平台支援的技能匯入方式；不支援時提供核心文件及參考規範 |
+
+上列為規格與官方文件導向的相容設計，尚未逐平台執行實際測試。圖片生成與精確編輯能力仍取決於代理可使用的工具。詳細能力分流與安裝原則見 [跨 Agent 相容性](references/agent-portability.md)。
 
 ## 核心設計原則
 
@@ -72,4 +86,4 @@ git clone https://github.com/bounce12340/spring-gala-visual-design.git
 
 ## English summary
 
-A reusable Agent Skill for corporate spring galas and year-end celebrations. It prioritizes elegant yet playful design, readable Traditional Chinese typography, warm ivory backgrounds, restrained decoration, consistent templates, precise edits and visual quality assurance. The repository contains instructions and templates, not a standalone image renderer. The primary documentation is written in Traditional Chinese.
+A portable, vendor-neutral Agent Skill following the Agent Skills open format for corporate spring galas and year-end celebrations. It prioritizes elegant yet playful design, readable Traditional Chinese typography, warm ivory backgrounds, restrained decoration, consistent templates, precise edits and visual quality assurance. The repository contains instructions and templates, not a standalone image renderer. The primary documentation is written in Traditional Chinese.
