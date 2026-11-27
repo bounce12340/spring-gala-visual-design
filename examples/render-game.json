@@ -1,0 +1,15 @@
+{
+  "template": "game-rules",
+  "fields": {
+    "stage": "第一關",
+    "title": "趣味問答",
+    "advance": "共 8 桌取 4 桌",
+    "label1": "遊戲道具",
+    "body1": "桌上平板",
+    "label2": "準備動作",
+    "body2": "由桌長開啟遊戲頁面",
+    "label3": "遊戲方式",
+    "body3": "依題目選擇正確答案",
+    "notice": "依分數排名，取前四桌晉級"
+  }
+}
