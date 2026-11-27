@@ -2,7 +2,7 @@
 name: spring-gala-visual-design
 description: 新春年會視覺設計系統。Create or revise elegant, playful, readable corporate gala visuals including event covers, game rules, flow diagrams, prize announcements, and food or queue signs. Use when asked for 年會、春酒、尾牙、抽獎、頒獎、團體遊戲、領取動線 or matching an approved gala graphic.
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
   language: zh-TW
 ---
 
@@ -54,6 +54,12 @@ Spring Gala Visual Design System
 - 質感與原系列一致性仍需目視驗收。候選不等於批准，程式測試不等於原生生成測試；若工具不可靠，明確標示 not_verified 並換方法。未驗收草稿不得宣稱合格。
 - 新版選用工具不增加核心技能必須依賴；無法量測／渲染則採能力分流及人工審查。跨 Agent 驗證須各自有證據。
 
+
+## 高擬真重現與私有母版（v2.2.0）
+- 先判斷重取同一成品、原圖局部修改、同系列新圖或新設計。依 [重現路由](references/fidelity-routing.md) 選擇。相同需求且使用者指定原檔重用時，核對完整內容、SHA-256、版型及尺寸，明示原檔重用，不冒稱新生成。
+- 優先使用已確認分層母版。扁平歷史 PNG 不冒稱可編輯；需改字時先準備及目視確認指定區域補丁，再以 [私有原圖工具](scripts/replay-master.py) 驗證盒外 RGBA 像素不變。補丁的文字、美感、批准證據仍需審查；候選不得自行標 approved。
+- [原創立體素材庫](assets/premium/README.md) 含六種獨立 SVG 圖示，已融入兩款公開候選母版。保持低裝飾密度與原系列優先；素材層與文字層仍分開。
+- 依 [原生生成基準](references/native-generation-benchmark.md) 分開統計原檔重用、確定性渲染與原生生成。未實測的 Agent 不標通過。G1–G3、90 分及 Critical/Major 阻擋規則維持不變。
 
 ## 執行順序
 1. G1：判斷用途（投影、印刷、社群等）及建立內容清單。優先使用當前需求和指定圖，只有缺少會實質改變成品的資訊才詢問。
