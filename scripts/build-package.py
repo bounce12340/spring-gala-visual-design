@@ -10,12 +10,12 @@ REFERENCES = (
     "design-system", "templates", "workflows", "quality-checklist",
     "preferences-and-anti-patterns", "agent-portability", "quality-gates",
     "evaluation-rubric", "defect-classification", "reviewer-protocol",
-    "regression-testing", "feedback-protocol", "hybrid-rendering", "visual-examples",
+    "regression-testing", "feedback-protocol", "hybrid-rendering", "visual-examples", "system-verification",
 )
 TEMPLATES = ("event-cover","prize-announcement","prize-ranking","game-rules",
              "game-video","event-flow","queue-guidance","general-notice")
 FILES = [
-    "SKILL.md", "README.md", "CHANGELOG.md", "assets/README.md",
+    "SKILL.md", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", ".gitignore", "assets/README.md",
     "assets/design-tokens.json", "assets/templates/README.md",
     *[f"assets/templates/{x}.svg" for x in TEMPLATES],
     *[f"references/{x}.md" for x in REFERENCES],
@@ -23,7 +23,7 @@ FILES = [
     "examples/annual-event.yaml", "examples/qa-report.json", "examples/qa-report.yaml",
     "examples/design-request.json", "examples/render-prize.json", "examples/render-game.json",
     "tests/acceptance-cases.md", "tests/quality-benchmark.md", "tests/regression-cases.md",
-    "tests/test_quality.py", "tests/test_system.py",
+    "tests/test_quality.py", "tests/test_system.py", "tests/verification-matrix.md",
     "scripts/README.md", "scripts/evaluate-quality.py", "scripts/validate-content.py",
     "scripts/render-template.py", "scripts/validate-skill.py", "scripts/build-package.py",
     "requirements-dev.txt",
