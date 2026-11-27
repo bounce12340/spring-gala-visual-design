@@ -1,6 +1,6 @@
 # 新春年會視覺設計系統
 
-*Spring Gala Visual Design System* · v1.1.0
+*Spring Gala Visual Design System* · v1.2.0
 
 一套為企業新春年會、尾牙、春酒及相關活動設計的可重複使用 AI 技能（Agent Skill）。將實際設計與反覆修訂經驗整理為一致的視覺規範、標準版型、精確修改流程與交付驗收機制。
 
@@ -19,6 +19,30 @@
 | ChatGPT、Gemini 及其他 Agent | 依平台支援的技能匯入方式；不支援時提供核心文件及參考規範 |
 
 上列為規格與官方文件導向的相容設計，尚未逐平台執行實際測試。圖片生成與精確編輯能力仍取決於代理可使用的工具。詳細能力分流與安裝原則見 [跨 Agent 相容性](references/agent-portability.md)。
+
+## v1.2.0 品質保證與評估機制（Quality Assurance & Evaluation Edition）
+
+本版將品質驗收提升為核心能力：生成前資料確認（G1）、生成後成品驗證（G2）、交付前品質評分（G3）。
+
+| 評分維度 | 權重 |
+|---|---:|
+| 資訊正確性 | 30% |
+| 文字可讀性 | 20% |
+| 風格符合度 | 15% |
+| 版面清晰度 | 15% |
+| 系列一致性 | 10% |
+| 修改精確性 | 10% |
+
+正式交付須同時符合：未四捨五入分數 ≥90、未解決重大（Critical）與主要（Major）缺失均為零、必要驗證全部通過、實際圖像已檢視。不能以高分彌補金額或內容錯誤，未驗證亦不得算通過。無系列或修改需求時，僅排除對應維度並重新正規化權重。
+
+設計與審查角色分離（可獨立 Agent 或自我審查）；每次修改後回歸檢查。品質評分是有證據的審查判斷，並非自動化影像測量。Agent 驗收不等同使用者確認。
+
+- [品質關卡](references/quality-gates.md)、[評分標準](references/evaluation-rubric.md)、[缺失分級](references/defect-classification.md)
+- [審查流程](references/reviewer-protocol.md)、[回歸檢查](references/regression-testing.md)、[偏好沉澱](references/feedback-protocol.md)
+- [品質報告 Schema](schemas/qa-report.schema.json)、[設計需求 Schema](schemas/design-request.schema.json)、[虛構品質報告](examples/qa-report.json)
+- [選用驗證程式](scripts/README.md)、[跨 Agent 測試案例](tests/quality-benchmark.md)、[回歸案例](tests/regression-cases.md)
+
+選用 Python 驗證工具可檢查結構化資料與計算分數，但不會自行檢視圖片或核實證據；不構成任何 Agent 的必要依賴。跨 Agent 實際影像測試尚未完成。
 
 ## 核心設計原則
 
@@ -86,4 +110,4 @@ git clone https://github.com/bounce12340/spring-gala-visual-design.git
 
 ## English summary
 
-A portable, vendor-neutral Agent Skill following the Agent Skills open format for corporate spring galas and year-end celebrations. It prioritizes elegant yet playful design, readable Traditional Chinese typography, warm ivory backgrounds, restrained decoration, consistent templates, precise edits and visual quality assurance. The repository contains instructions and templates, not a standalone image renderer. The primary documentation is written in Traditional Chinese.
+Version 1.2.0 adds three quality gates, weighted evaluation, critical/major defect blocking, evidence-based review, and regression checks. A portable, vendor-neutral Agent Skill following the Agent Skills open format for corporate spring galas and year-end celebrations. It prioritizes elegant yet playful design, readable Traditional Chinese typography, warm ivory backgrounds, restrained decoration, consistent templates, precise edits and visual quality assurance. The repository contains instructions and templates, not a standalone image renderer. The primary documentation is written in Traditional Chinese.
