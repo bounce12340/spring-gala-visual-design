@@ -56,6 +56,36 @@ def validate(root=ROOT):
                 errors.append(f"{path.name}: unsupported active or external SVG element")
             if node.get("data-field") and len(node.text or "") > int(node.get("data-max-chars","0")):
                 errors.append(f"{path.name}: sample text exceeds declared limit")
+    layered=root/"assets/layered"
+    config=json.loads((layered/"layouts.json").read_text(encoding="utf-8"))
+    if config.get("version") != version:
+        errors.append("Layered layout version mismatch")
+    canvas=config["canvas"]
+    if set(config["templates"])!={"prize-announcement","game-rules"}:
+        errors.append("Unexpected layered candidate templates")
+    for name,spec in config["templates"].items():
+        path=layered/spec["art"]
+        if not path.resolve().is_relative_to(layered.resolve()):
+            errors.append(f"{name}: unsafe artwork path")
+            continue
+        tree=ET.parse(path)
+        if tree.getroot().get("viewBox") != f"0 0 {canvas['width']} {canvas['height']}":
+            errors.append(f"{name}: artwork canvas mismatch")
+        for node in tree.iter():
+            tag=node.tag.split("}")[-1]
+            if tag in {"script","foreignObject","image","use","text"} or any(
+                a.split("}")[-1].lower().startswith("on") or a.split("}")[-1]=="href"
+                for a in node.attrib
+            ):
+                errors.append(f"{name}: unsafe or preprinted artwork")
+            for value in node.attrib.values():
+                if "url(" in value and not re.fullmatch(r"url\(#[A-Za-z0-9_-]+\)",value):
+                    errors.append(f"{name}: external artwork reference")
+        for key,s in spec["slots"].items():
+            if not (s["x"]>=0 and s["y"]>=0 and s["width"]>0 and s["height"]>0
+                    and s["x"]+s["width"]<=canvas["width"] and s["y"]+s["height"]<=canvas["height"]
+                    and 0<s["min_size"]<=s["max_size"] and s["max_lines"]>=1):
+                errors.append(f"{name}.{key}: invalid safe box")
     return errors
 
 
