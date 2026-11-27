@@ -86,6 +86,20 @@ def validate(root=ROOT):
                     and s["x"]+s["width"]<=canvas["width"] and s["y"]+s["height"]<=canvas["height"]
                     and 0<s["min_size"]<=s["max_size"] and s["max_lines"]>=1):
                 errors.append(f"{name}.{key}: invalid safe box")
+    premium=sorted((root/"assets/premium").glob("*.svg"))
+    if len(premium)!=6:
+        errors.append("Expected six original dimensional assets")
+    for path in premium:
+        tree=ET.parse(path)
+        if tree.getroot().get("viewBox")!="0 0 240 240":
+            errors.append(f"{path.name}: unexpected asset size")
+        for n in tree.iter():
+            if n.tag.split("}")[-1] in {"script","foreignObject","image","use","text"} or any(
+                a.split("}")[-1].lower().startswith("on") or a.split("}")[-1]=="href" for a in n.attrib):
+                errors.append(f"{path.name}: unsafe or preprinted asset")
+            for value in n.attrib.values():
+                if "url(" in value and not re.fullmatch(r"url\(#[A-Za-z0-9_-]+\)",value):
+                    errors.append(f"{path.name}: external reference")
     return errors
 
 
