@@ -6,11 +6,9 @@ import io
 import json
 import re
 import sys
-import shutil
-import subprocess
 from pathlib import Path
 import xml.etree.ElementTree as ET
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageChops
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -179,13 +177,17 @@ def svg_tree(report):
     title = root.find(f"{{{NS}}}title")
     if title is not None:
         title.text = report["fields"]["title"]["source"]
+    defs=root.find(f"{{{NS}}}defs")
+    grad=ET.SubElement(defs,f"{{{NS}}}linearGradient",{"id":"text-gold","x1":"0%","y1":"0%","x2":"0%","y2":"100%"})
+    for offset,color in [("0%","#FFF8C4"),("50%","#FAD566"),("100%","#D39735")]:
+        ET.SubElement(grad,f"{{{NS}}}stop",{"offset":offset,"stop-color":color})
     group = ET.SubElement(root,f"{{{NS}}}g",{"id":"editable-text","font-family":report["font"]["family"],
                       "font-weight":"bold" if "bold" in report["font"]["style"].lower() else "normal"})
     for key, field in report["fields"].items():
         attrs = {"id":"field-"+key,"data-field":key,"font-size":str(field["size"]),
                  "fill":PALETTE[field["style"]],f"{{{XML}}}space":"preserve"}
         if field["style"] == "gold":
-            attrs.update({"stroke":"#80521E","stroke-width":"2","paint-order":"stroke fill"})
+            attrs.update({"fill":"url(#text-gold)","stroke":"#80521E","stroke-width":"2","paint-order":"stroke fill"})
         node = ET.SubElement(group,f"{{{NS}}}text",attrs)
         for line in field["lines"]:
             span = ET.SubElement(node,f"{{{NS}}}tspan",{"x":str(line["x"]),"y":str(line["y"]),
@@ -201,21 +203,11 @@ def svg_fields(tree):
 
 def png_bytes(report, face):
     spec = load_layouts()["templates"][report["template"]]
-    source = (ART/spec["art"]).read_bytes()
     try:
         import cairosvg
-    except ImportError:
-        # Only fixed, built-in artwork is passed to the local rasterizer.
-        binary = shutil.which("magick")
-        if not binary:
-            raise ValueError("PNG output requires CairoSVG or local ImageMagick")
-        proc = subprocess.run([binary,"svg:-","png:-"], input=source,
-                              capture_output=True, timeout=30, check=False)
-        if proc.returncode:
-            raise ValueError("Local SVG rasterizer failed: "+proc.stderr.decode(errors="replace")[:400])
-        art = proc.stdout
-    else:
-        art = cairosvg.svg2png(bytestring=source,unsafe=False)
+    except ImportError as exc:
+        raise ValueError("PNG requires CairoSVG; SVG-only output remains available") from exc
+    art = cairosvg.svg2png(bytestring=(ART/spec["art"]).read_bytes(),unsafe=False)
     im = Image.open(io.BytesIO(art)).convert("RGBA")
     if im.size != (report["canvas"]["width"], report["canvas"]["height"]):
         raise ValueError("Raster artwork dimensions do not match layout")
@@ -225,13 +217,64 @@ def png_bytes(report, face):
         for line in f["lines"]:
             x,y = line["x"],line["y"]
             if f["style"] == "gold":
-                draw.text((x,y),line["text"],font=font,anchor="ls",fill="#F7D575",
+                # Metallic fill and a restrained outline, confined to the measured box.
+                draw.text((x,y),line["text"],font=font,anchor="ls",fill="#80521E",
                           stroke_width=2,stroke_fill="#80521E")
+                mask=Image.new("L",im.size,0)
+                ImageDraw.Draw(mask).text((x,y),line["text"],font=font,anchor="ls",fill=255)
+                bounds=mask.getbbox()
+                if bounds:
+                    a,b,c,d=bounds
+                    gradient=Image.new("RGBA",(c-a,d-b))
+                    gdraw=ImageDraw.Draw(gradient)
+                    stops=((255,248,196),(250,213,102),(211,151,53))
+                    for row in range(d-b):
+                        z=row/max(1,d-b-1)*2
+                        j=min(1,int(z)); t=z-j
+                        rgb=tuple(round((1-t)*stops[j][i]+t*stops[j+1][i]) for i in range(3))
+                        gdraw.line((0,row,c-a,row),fill=rgb+(255,))
+                    im.paste(gradient,(a,b),mask.crop(bounds))
             else:
                 draw.text((x,y),line["text"],font=font,anchor="ls",fill=PALETTE[f["style"]])
     buf=io.BytesIO()
     im.save(buf,format="PNG")
     return buf.getvalue()
+
+
+def compare_revision(before, after, allowed, before_png=None, after_png=None):
+    """Check frozen artwork/layout/font/fields and optional outside-slot pixels."""
+    slots=load_layouts()["templates"][before["template"]]["slots"]
+    if not allowed or not set(allowed)<=set(slots):
+        raise ValueError("Explicit known editable fields required")
+    differences=[]
+    for k in ("template","version","canvas","art_sha256","layout_sha256","font"):
+        if before[k]!=after[k]:
+            differences.append(k)
+    for k in slots:
+        if k not in allowed and before["fields"].get(k)!=after["fields"].get(k):
+            differences.append("locked:"+k)
+    if (before_png is None)!=(after_png is None):
+        raise ValueError("Both PNGs are required for pixel comparison")
+    pixel_status="not_verified"
+    if before_png is not None:
+        a=Image.open(io.BytesIO(before_png)).convert("RGBA")
+        b=Image.open(io.BytesIO(after_png)).convert("RGBA")
+        if a.size!=b.size or a.size!=(before["canvas"]["width"],before["canvas"]["height"]):
+            differences.append("pixel_dimensions")
+            pixel_status="fail"
+        else:
+            diff=ImageChops.difference(a,b)
+            mask=Image.new("L",a.size,255)
+            draw=ImageDraw.Draw(mask)
+            for key in allowed:
+                s=slots[key]
+                draw.rectangle((s["x"],s["y"],s["x"]+s["width"]-1,s["y"]+s["height"]-1),fill=0)
+            nonzero=any(ImageChops.multiply(channel,mask).getbbox() for channel in diff.split())
+            pixel_status="fail" if nonzero else "pass"
+            if nonzero:
+                differences.append("outside_edit_boxes")
+    return {"status":"fail" if differences else "pass", "differences":differences,
+            "outside_box_pixels":pixel_status,"visual_review":"not_verified"}
 
 
 def write_new(path,data):
