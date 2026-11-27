@@ -1,0 +1,102 @@
+{
+  "artifact_id": "fictional-example-01",
+  "skill_version": "1.2.0",
+  "review_type": "self-review",
+  "visual_inspected": true,
+  "series_task": true,
+  "edit_task": true,
+  "gates": {
+    "G1": {
+      "status": "pass",
+      "evidence": "虛構報告示例；非實際驗收結果"
+    },
+    "G2": {
+      "status": "pass",
+      "evidence": "虛構報告示例；非實際驗收結果"
+    },
+    "G3": {
+      "status": "pass",
+      "evidence": "虛構報告示例；非實際驗收結果"
+    }
+  },
+  "scores": {
+    "information_accuracy": {
+      "status": "scored",
+      "score": 100,
+      "evidence": "虛構評分示例；非實際影像證據"
+    },
+    "readability": {
+      "status": "scored",
+      "score": 95,
+      "evidence": "虛構評分示例；非實際影像證據"
+    },
+    "style_compliance": {
+      "status": "scored",
+      "score": 95,
+      "evidence": "虛構評分示例；非實際影像證據"
+    },
+    "layout_clarity": {
+      "status": "scored",
+      "score": 90,
+      "evidence": "虛構評分示例；非實際影像證據"
+    },
+    "series_consistency": {
+      "status": "scored",
+      "score": 95,
+      "evidence": "虛構評分示例；非實際影像證據"
+    },
+    "editing_precision": {
+      "status": "scored",
+      "score": 100,
+      "evidence": "虛構評分示例；非實際影像證據"
+    }
+  },
+  "verification": {
+    "text_accuracy": {
+      "status": "pass",
+      "evidence": "虛構報告示例；非實際驗證"
+    },
+    "numeric_accuracy": {
+      "status": "pass",
+      "evidence": "虛構報告示例；非實際驗證"
+    },
+    "aspect_ratio": {
+      "status": "pass",
+      "evidence": "虛構報告示例；非實際驗證"
+    },
+    "layout": {
+      "status": "pass",
+      "evidence": "虛構報告示例；非實際驗證"
+    },
+    "style": {
+      "status": "pass",
+      "evidence": "虛構報告示例；非實際驗證"
+    },
+    "output_integrity": {
+      "status": "pass",
+      "evidence": "虛構報告示例；非實際驗證"
+    },
+    "locked_elements": {
+      "status": "pass",
+      "evidence": "虛構報告示例；非實際驗證"
+    },
+    "series_consistency": {
+      "status": "pass",
+      "evidence": "虛構報告示例；非實際驗證"
+    }
+  },
+  "defects": [
+    {
+      "id": "D01",
+      "severity": "minor",
+      "status": "open",
+      "location": "次要裝飾",
+      "expected": "對齊一致",
+      "actual": "輕微間距差異",
+      "evidence": "虛構示例",
+      "fix": "可後續微調"
+    }
+  ],
+  "revision_count": 1,
+  "user_approval": "pending"
+}
