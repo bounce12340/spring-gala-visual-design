@@ -1,6 +1,6 @@
 # 新春年會視覺設計系統
 
-*Spring Gala Visual Design System* · v1.2.0
+*Spring Gala Visual Design System* · v1.3.0
 
 一套為企業新春年會、尾牙、春酒及相關活動設計的可重複使用 AI 技能（Agent Skill）。將實際設計與反覆修訂經驗整理為一致的視覺規範、標準版型、精確修改流程與交付驗收機制。
 
@@ -43,6 +43,9 @@
 - [選用驗證程式](scripts/README.md)、[跨 Agent 測試案例](tests/quality-benchmark.md)、[回歸案例](tests/regression-cases.md)
 
 選用 Python 驗證工具可檢查結構化資料與計算分數，但不會自行檢視圖片或核實證據；不構成任何 Agent 的必要依賴。跨 Agent 實際影像測試尚未完成。
+
+## v1.3.0 視覺素材與可重現性
+新增 [Design Tokens](assets/design-tokens.json)、[八份可編輯 SVG 候選母版](assets/templates/README.md)、[混合式渲染](references/hybrid-rendering.md) 及 [視覺案例](references/visual-examples.md)。母版為原創簡化示例，非核准的實際年會素材。精確文案優先由排版工具處理，圖像模型負責插畫，禁止因技能名稱自動新增新春意象或活動資訊。
 
 ## 核心設計原則
 
