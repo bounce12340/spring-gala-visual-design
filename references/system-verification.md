@@ -7,3 +7,6 @@
 
 ## v2.1 補充
 加入真實字型量測、多行原文保留、字形檢查、半立體候選圖及 PNG 安全盒外像素回歸。參見 [分層渲染](layered-rendering.md) 與 [測試計畫](../tests/visual-regression-v21.md)。字型測試若 skipped 不列通過，視覺審查仍由人或具視覺能力的 Agent 進行。
+
+## v2.2 補充
+原檔重用、局部補丁與新生成分別驗證；新增六款圖示 raster 測試、來源雜湊、內容契約、局部 RGBA 比對。見 [重現路由](fidelity-routing.md) 及 [跨 Agent 原生生成基準](native-generation-benchmark.md)。不把原檔 byte-identical 當作新生成合格證據。
