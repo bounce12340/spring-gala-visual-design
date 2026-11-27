@@ -1,6 +1,6 @@
 # 新春年會視覺設計系統
 
-*Spring Gala Visual Design System* · v2.1.0
+*Spring Gala Visual Design System* · v2.2.0
 
 一套為企業新春年會、尾牙、春酒及相關活動設計的可重複使用 AI 技能（Agent Skill）。將實際設計與反覆修訂經驗整理為一致的視覺規範、標準版型、精確修改流程與交付驗收機制。
 
@@ -72,6 +72,9 @@ python scripts/build-package.py
 - [選用工具與字型設定](scripts/README.md)
 候選未經使用者批准；真正細明體需由合法字型提供，預設無內建字型。PNG 與 SVG 有不同渲染環境的相容性風險；正式品質驗收依原有 G1–G3、90 分及重大缺失門檻。
 
+## v2.2.0 高擬真重現與私有母版
+新增六款 [原創立體 SVG 圖示](assets/premium/README.md)，並融入既有分層獎金及遊戲候選母版。新增 [重現路由](references/fidelity-routing.md)、[私有原圖工具](scripts/replay-master.py) 與 [跨 Agent 原生生成基準](references/native-generation-benchmark.md)。相同需求可以經完整文案、來源雜湊及版本驗證後原檔重用；需要局部修改時，使用已準備的補丁並驗證指定區域外像素。工具不會自動辨識或生成補丁文字；必須目視驗收。重用不是重新生成；候選不是已批准。公開版不含真實公司素材與字型，私有素材由使用者自行管理。
+
 ## 核心設計原則
 
 - **資訊優先：** 文字、金額、桌數、名次與規則必須正確、完整且容易閱讀。
@@ -138,4 +141,4 @@ git clone https://github.com/bounce12340/spring-gala-visual-design.git
 
 ## English summary
 
-Version 1.2.0 adds three quality gates, weighted evaluation, critical/major defect blocking, evidence-based review, and regression checks. A portable, vendor-neutral Agent Skill following the Agent Skills open format for corporate spring galas and year-end celebrations. It prioritizes elegant yet playful design, readable Traditional Chinese typography, warm ivory backgrounds, restrained decoration, consistent templates, precise edits and visual quality assurance. Version 2.1 adds measured wrapping, layered candidate artwork and pixel-level regression. Version 2.0 adds an optional deterministic SVG text renderer, structural checks, regression tests and reproducible packaging; it does not bundle an AI image-generation engine. The primary documentation is written in Traditional Chinese.
+Version 1.2.0 adds three quality gates, weighted evaluation, critical/major defect blocking, evidence-based review, and regression checks. A portable, vendor-neutral Agent Skill following the Agent Skills open format for corporate spring galas and year-end celebrations. It prioritizes elegant yet playful design, readable Traditional Chinese typography, warm ivory backgrounds, restrained decoration, consistent templates, precise edits and visual quality assurance. Version 2.2 adds private raster-master replay, bounded patch verification and six original dimensional vector assets. Version 2.1 adds measured wrapping, layered candidate artwork and pixel-level regression. Version 2.0 adds an optional deterministic SVG text renderer, structural checks, regression tests and reproducible packaging; it does not bundle an AI image-generation engine. The primary documentation is written in Traditional Chinese.
