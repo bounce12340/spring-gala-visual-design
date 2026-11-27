@@ -10,7 +10,7 @@ REFERENCES = (
     "design-system", "templates", "workflows", "quality-checklist",
     "preferences-and-anti-patterns", "agent-portability", "quality-gates",
     "evaluation-rubric", "defect-classification", "reviewer-protocol",
-    "regression-testing", "feedback-protocol", "hybrid-rendering", "visual-examples", "system-verification", "layered-rendering", "master-registry",
+    "regression-testing", "feedback-protocol", "hybrid-rendering", "visual-examples", "system-verification", "layered-rendering", "master-registry", "fidelity-routing", "native-generation-benchmark",
 )
 TEMPLATES = ("event-cover","prize-announcement","prize-ranking","game-rules",
              "game-video","event-flow","queue-guidance","general-notice")
@@ -31,6 +31,8 @@ FILES = [
     "assets/layered/prize-announcement.svg", "assets/layered/game-rules.svg",
     "examples/layered-prize.json", "examples/layered-game.json", "examples/master-registry.json",
     "scripts/render-layered.py", "tests/test_layered.py", "tests/visual-regression-v21.md",
+    "assets/premium/README.md", *[f"assets/premium/{x}.svg" for x in ("coins","trophy","gift","tablet","megaphone","music")],
+    "scripts/replay-master.py", "tests/test_replay.py", "examples/private-master-manifest.json",
 ]
 
 
