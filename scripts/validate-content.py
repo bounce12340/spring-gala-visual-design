@@ -43,7 +43,7 @@ def validate(data):
         errors.append("Canvas width and height must be supplied together")
     elif "width" in canvas:
         a, b = map(int, canvas["aspect_ratio"].split(":"))
-        w, h = canvas["width"], canvas["height"]
+        w, h = int(canvas["width"]), int(canvas["height"])
         # Accept at most one pixel of rounding on either axis.
         if abs(Fraction(w) - Fraction(h * a, b)) > 1 and abs(Fraction(h) - Fraction(w * b, a)) > 1:
             errors.append("Canvas dimensions do not match aspect_ratio")
