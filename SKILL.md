@@ -2,7 +2,7 @@
 name: spring-gala-visual-design
 description: 新春年會視覺設計系統。Create or revise elegant, playful, readable corporate gala visuals including event covers, game rules, flow diagrams, prize announcements, and food or queue signs. Use when asked for 年會、春酒、尾牙、抽獎、頒獎、團體遊戲、領取動線 or matching an approved gala graphic.
 metadata:
-  version: "2.0.0"
+  version: "2.1.0"
   language: zh-TW
 ---
 
@@ -46,6 +46,14 @@ Spring Gala Visual Design System
 - 每次生成後先驗證任務身份（題材、母版、內容清單、張數），不符合直接阻擋。若同次請求有多張圖，須分別固定內容契約，不可混用提示或生成無關活動封面。
 - 如平台工具直接將未驗收圖顯示給使用者，立即標示為草稿及指出缺失；不得將它稱為合格成品。必要時切換確定性排版，仍需符合用戶指定的輸出媒介。
 - [封裝工具](scripts/build-package.py) 以固定白名單產生完整 ZIP 與單檔指令；私人素材及真實年度資料不得進入公開包。僅使用者明確批准才能更新正式母版。
+
+## 分層渲染與自適應排版（v2.1.0）
+- 既有使用者確認原圖優先；沒有真正可編輯原始檔時，不冒稱已取得分層母版。依 [母版登錄](references/master-registry.md) 管理私有參考與批准狀態。
+- [半立體候選母版](assets/layered/README.md) 提供獎金及遊戲規則；背景、插畫與文字分層。選用 [量測渲染器](scripts/render-layered.py) 以真實可用字型測量，保留原文、自然換行、拒絕缺字和超出最小字級的文字。規範見 [分層渲染](references/layered-rendering.md)。不以字元數直接推定字寬。
+- 若是修改，先固定背景與版面 SHA-256、字型、鎖定欄位及允許修改的安全盒；有 PNG 時可驗證盒外像素。只有實際比較才可說精確保留。
+- 質感與原系列一致性仍需目視驗收。候選不等於批准，程式測試不等於原生生成測試；若工具不可靠，明確標示 not_verified 並換方法。未驗收草稿不得宣稱合格。
+- 新版選用工具不增加核心技能必須依賴；無法量測／渲染則採能力分流及人工審查。跨 Agent 驗證須各自有證據。
+
 
 ## 執行順序
 1. G1：判斷用途（投影、印刷、社群等）及建立內容清單。優先使用當前需求和指定圖，只有缺少會實質改變成品的資訊才詢問。
