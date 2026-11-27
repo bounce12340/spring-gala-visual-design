@@ -24,3 +24,11 @@ python scripts/render-template.py examples/render-prize.json prize.svg
 python scripts/build-package.py
 ``
 渲染輸出必須為不存在的 SVG 路徑。替換所有已知欄位，拒絕缺漏、多餘、控制字元及超長字串。文字寬度限制為保守字符數，並非字型實測；仍需檢查輸出。結構檢查驗證 YAML、連結、Schema、SVG 基本結構；不認證美感。封裝使用白名單，ZIP 可重現，單檔只含文字規範。
+
+## v2.1.0 分層渲染（選用）
+需 Python、Pillow、fontTools；PNG 另需 CairoSVG 及系統 Cairo。所有依賴僅在需要時安裝，不是核心 Skill 的必要條件。以實際本機合法字型路徑與 TTC face index 執行；不要提交字型。
+```sh
+python -m pip install -r requirements-layered.txt
+python scripts/render-layered.py examples/layered-game.json game.svg --font "/path/to/font.ttc" --font-index 0 --png game.png --report game-layout.json
+``
+示例路徑及 index 須替換為實際值；可用 fc-match 查詢。本工具以同一字型量測及 raster 合成，SVG 仍可能因目標環境字型替換而有差異。輸出路徑須不存在；所有欄位必須完整，溢出或缺字即拒絕。layout report 是技術證據，不是 QA 合格報告；compare_revision 可比對允許欄位與可選 PNG 安全盒之外像素。若 PNG 缺依賴，不假裝已渲染。測試可透過 GALA_TEST_FONT 與 GALA_TEST_FONT_INDEX 指定字型；若缺合適字型，相關測試明確 skip，不得算成通過。
