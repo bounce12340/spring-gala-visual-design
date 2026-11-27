@@ -2,7 +2,7 @@
 name: spring-gala-visual-design
 description: 新春年會視覺設計系統。Create or revise elegant, playful, readable corporate gala visuals including event covers, game rules, flow diagrams, prize announcements, and food or queue signs. Use when asked for 年會、春酒、尾牙、抽獎、頒獎、團體遊戲、領取動線 or matching an approved gala graphic.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   language: zh-TW
 ---
 
@@ -19,6 +19,11 @@ Spring Gala Visual Design System
 - 不擅加祝福語、標語、規則、貨幣單位、獎金分配、參與人數或裝飾。
 - 一張需求對應一張獨立成品；只有明確要求才合併。
 - 年度內容與長期規範分離；不要將舊年度數據帶入新年度。
+
+## 跨 Agent 執行原則
+- 採用 Agent Skills 開放規格；不綁定特定模型、廠商、API、MCP 或外掛。根據當前環境實際提供的工具執行，不假設存在圖片工具、程式環境或檔案權限。
+- 依 [跨平台能力適配](references/agent-portability.md) 選擇原生圖像、精確排版、程式繪圖或純文字設計規格。無法產出或驗收實際圖片時明確說明，不宣稱完成。
+- 相對路徑均以技能根目錄為準；若平台不支援多檔技能，載入所需參考內容或使用自包含版本。
 
 ## 執行順序
 1. 判斷用途（投影、印刷、社群等）及建立內容清單。優先使用當前需求和指定圖，只有缺少會實質改變成品的資訊才詢問。
