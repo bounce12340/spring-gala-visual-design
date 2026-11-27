@@ -1,40 +1,75 @@
 # 新春年會視覺設計系統
-Spring Gala Visual Design System · v1.0.0
 
-一套可重複使用的 Agent Skill，將企業新春年會、尾牙、春酒的活動視覺設計經驗整理為風格規範、標準母版、精確修改及品質驗收流程。
+*Spring Gala Visual Design System* · v1.0.0
 
-**典雅而不失可愛，精緻而不過度華麗，資訊優先於裝飾。**
+一套為企業新春年會、尾牙、春酒及相關活動設計的可重複使用 AI 技能（Agent Skill）。將實際設計與反覆修訂經驗整理為一致的視覺規範、標準版型、精確修改流程與交付驗收機制。
 
-## 使用方式
-將本儲存庫完整下載或 clone，保留 SKILL.md 與相關資料夾的相對路徑。在支援 Agent Skills 的環境中依該平台的安裝方式匯入整個技能資料夾，或在一般對話中提供 SKILL.md 和相關參考文件。此技能為工具無關的文字規範，不自帶圖片生成引擎，也不保證所有平台支援相同的匯入功能。
+> 典雅而不失可愛，精緻而不過度華麗，簡潔而不失資訊完整。
+
+## 核心設計原則
+
+- **資訊優先：** 文字、金額、桌數、名次與規則必須正確、完整且容易閱讀。
+- **簡潔美學：** 暖米白背景優先，柔和配色、細緻金邊與低密度裝飾；預設不使用桂冠及驚嘆式圖示。
+- **文字規範：** 繁體中文（臺灣），正式資訊優先使用細明體或相近明體風格。
+- **系列一致：** 沿用最新確認的母版，統一比例、版面、字體及插畫語言。
+- **最小變更：** 僅調整使用者指定的元素，鎖定其餘內容。
+- **實際驗收：** 檢查生成後的圖片，而非僅檢查生成指令。
+
+## 適用場景
+
+| 類型 | 設計用途 |
+|---|---|
+| 活動封面 | 抽獎開場、個人獎、團體獎、章節轉場 |
+| 遊戲規則 | 道具、準備動作、遊戲方式、晉級資訊 |
+| 流程圖 | 個人獎與團體遊戲的橫向流程 |
+| 獎金揭曉 | 獎金、禮券與現金明細、冠軍及其他名次 |
+| 現場動線 | 排隊方向、餐飲領取、口味選擇 |
+| 一般公告 | 活動提醒、操作說明、教育圖卡 |
+
+## 快速開始
+
+1. 下載或複製本儲存庫，保留 `SKILL.md` 與其他資料夾的相對路徑。
+2. 在支援 Agent Skills 的環境中，依該平台的方式匯入技能資料夾；一般 AI 對話則可提供核心文件及相關參考規範。
+3. 提供本次活動的文字、數據、尺寸與參考圖片，指定使用「新春年會視覺設計系統」。
+4. 若有既有母版，提供最近確認的圖片，並指明需要修改的部分。
 
 ```sh
 git clone https://github.com/bounce12340/spring-gala-visual-design.git
 ```
 
-### 提示詞範例
-- 使用新春年會視覺設計系統，製作 16:9 的遊戲規則圖。背景米白，左側插畫縮小，右側文字放大。
-- 以已確認的獎金公布圖為母版，只修改金額，其餘元素鎖定。
-- 製作 A3 橫式領取動線告示，人物與箭頭朝右，使用我提供的口味清單。
+本技能為工具無關的文字規範，不自帶圖片生成引擎；實際圖像生成、精確字型排版及匯入方式取決於使用平台。
+
+### 使用範例
+
+- 「使用新春年會視覺設計系統，製作一張 16:9 遊戲規則圖，背景米白色，縮小左側插畫，放大右側說明。」
+- 「以已確認的獎金揭曉圖為母版，只修改金額，其餘元素保持不變。」
+- 「製作 A3 橫式領取動線告示，人物與箭頭朝右，使用我提供的口味清單。」
 
 ## 文件導覽
-| 文件 | 內容 |
+
+| 文件 | 說明 |
 |---|---|
-| [SKILL.md](SKILL.md) | 技能入口、硬規則、工作流程 |
-| [設計系統](references/design-system.md) | 色彩、明體、構圖、材質及圖示 |
-| [標準母版](references/templates.md) | 六類常用視覺版型 |
-| [工作流程](references/workflows.md) | 最小變更、系列一致性、版本與輸出 |
-| [品質檢核](references/quality-checklist.md) | 交付前驗收 |
-| [偏好及反面案例](references/preferences-and-anti-patterns.md) | 反覆修訂經驗 |
-| [年度內容範例](examples/annual-event.yaml) | 風格與內容分離的虛構 YAML 範例 |
-| [驗收情境](tests/acceptance-cases.md) | 人工或代理檢核案例 |
-| [素材管理](assets/README.md) | 正式母版及參考圖片管理 |
-| [版本紀錄](CHANGELOG.md) | 變更紀錄 |
+| [SKILL.md](SKILL.md) | 技能入口、硬規則及執行順序 |
+| [視覺設計系統](references/design-system.md) | 配色、字體、構圖、圖示、材質與光影 |
+| [標準版型](references/templates.md) | 六類視覺母版的配置規則 |
+| [工作流程](references/workflows.md) | 生成、元素鎖定、最小變更、版本與交付 |
+| [品質檢核清單](references/quality-checklist.md) | 成品內容及視覺驗收 |
+| [設計偏好及反面案例](references/preferences-and-anti-patterns.md) | 歷次修訂的經驗沉澱 |
+| [年度資料範例](examples/annual-event.yaml) | 風格與活動內容分離的虛構範例 |
+| [素材管理](assets/README.md) | 參考圖片、母版及使用權管理 |
+| [驗收情境](tests/acceptance-cases.md) | 人工或代理檢核案例（非自動化影像測試） |
+| [版本紀錄](CHANGELOG.md) | 版本與修訂紀錄 |
 
-## 公開版範圍
-此公開版本僅包含通用方法、文字版型與虛構示例，不包含真實公司活動數據、實際年會圖片、字型檔或私人素材。請將年度資料與獲准使用的參考圖置於自己的工作空間，避免公開敏感內容。
+## 跨年度使用與公開範圍
 
-本 repo 目前未指定授權條款；公開可閱覽不等同於授予開源再利用權限。
+每年保留設計規範，更新年度主題、遊戲、獎金、參與人數及場地資訊。僅將使用者確認的圖片納入正式母版。
 
-## English overview
-A reusable design skill for elegant, playful and readable gala event graphics: warm ivory backgrounds, restrained decoration, Ming-style typography, exact copy and numerical verification, consistent master layouts, and minimal edits. The skill contains instructions and templates, not a standalone image renderer.
+公開版僅包含通用方法、文字版型及虛構資料，不包含實際企業年會圖片、內部活動數據、私人素材或字型檔。真實年度資料與獲准使用的圖片應另行維護。
+
+目前尚未指定授權條款；公開閱覽不等於授予開源再利用權限。
+
+---
+
+## English summary
+
+A reusable Agent Skill for corporate spring galas and year-end celebrations. It prioritizes elegant yet playful design, readable Traditional Chinese typography, warm ivory backgrounds, restrained decoration, consistent templates, precise edits and visual quality assurance. The repository contains instructions and templates, not a standalone image renderer. The primary documentation is written in Traditional Chinese.
