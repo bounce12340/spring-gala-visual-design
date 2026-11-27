@@ -2,7 +2,7 @@
 name: spring-gala-visual-design
 description: 新春年會視覺設計系統。Create or revise elegant, playful, readable corporate gala visuals including event covers, game rules, flow diagrams, prize announcements, and food or queue signs. Use when asked for 年會、春酒、尾牙、抽獎、頒獎、團體遊戲、領取動線 or matching an approved gala graphic.
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   language: zh-TW
 ---
 
@@ -25,13 +25,22 @@ Spring Gala Visual Design System
 - 依 [跨平台能力適配](references/agent-portability.md) 選擇原生圖像、精確排版、程式繪圖或純文字設計規格。無法產出或驗收實際圖片時明確說明，不宣稱完成。
 - 相對路徑均以技能根目錄為準；若平台不支援多檔技能，載入所需參考內容或使用自包含版本。
 
+## 強制品質驗收（v1.2.0）
+- 每張圖及每次修正必須經過 G1 生成前資料驗證、G2 生成後實際成品驗證、G3 交付前評分與回歸驗收。依 [品質關卡](references/quality-gates.md) 執行。
+- 評分六維：資訊正確性 30、可讀性 20、風格 15、版面 15、系列一致性 10、修改精確性 10。僅真正不適用的系列／修改維度可排除並重新正規化；未驗證不等於不適用。依 [評分標準](references/evaluation-rubric.md) 記錄證據與扣分原因。
+- 正式交付必須未四捨五入分數 ≥90、未解決 Critical=0、Major=0、必要驗證全部 pass 且實際圖像已檢視。[缺失分級](references/defect-classification.md) 一票否決優先於總分；不得捏造分數或證據。
+- 依能力進行獨立 Agent 審查或自我審查，並誠實標示。[審查流程](references/reviewer-protocol.md)；[回歸檢查](references/regression-testing.md) 每次修正後重做。
+- 可按 [報告格式](schemas/qa-report.schema.json) 內部記錄；選用程式見 [工具說明](scripts/README.md)，不需安裝即可按規範人工執行。分數計算程式不代表實際視覺驗證。
+- 無法檢視或必要項目未驗證，標 not_verified；有已知錯誤則 fail。兩者都不得宣稱正式交付合格。使用者確認與 Agent 驗收獨立；僅使用者確認才標 approved。
+- 持續沉澱依 [回饋規範](references/feedback-protocol.md) 執行，不將一次性年度內容變成永久偏好，不未經授權修改或公開 repository。
+
 ## 執行順序
-1. 判斷用途（投影、印刷、社群等）及建立內容清單。優先使用當前需求和指定圖，只有缺少會實質改變成品的資訊才詢問。
+1. G1：判斷用途（投影、印刷、社群等）及建立內容清單。優先使用當前需求和指定圖，只有缺少會實質改變成品的資訊才詢問。
 2. 選擇母版，讀取 [設計系統](references/design-system.md) 與 [標準版型](references/templates.md) 的相關章節。
 3. 對修改任務，先區分 locked / editable / dependent 元素；讀取 [工作流程](references/workflows.md)。
 4. 依工具能力執行圖片生成或修改。密集或精確文字優先考慮圖像與排版分離；若工具不能編輯局部，不保證像素級不變。
-5. 實際檢查輸出，對照 [驗收規範](references/quality-checklist.md)。錯誤應修正；無法修正則明確指出，不把草稿描述為完成品。
-6. 交付所需尺寸與格式；多張圖逐張驗收。使用者未要求分析時，交付簡潔。
+5. G2：實際檢查輸出，對照 [驗收規範](references/quality-checklist.md)。錯誤應修正；無法修正則明確指出，不把草稿描述為完成品。
+6. G3：完成評分、缺失分級與回歸驗收，通過後交付所需尺寸與格式；多張圖逐張驗收。使用者未要求分析時，交付簡潔。
 
 ## 延伸資料
 - [內容資料範例](examples/annual-event.yaml)：虛構數據，不得視為真實活動資訊。
