@@ -4,3 +4,6 @@
 公開基準測試採虛構資料。已觀察的 v1.2 失敗：獎金圖風格偏移（新增節慶裝飾），及規則圖產出完全無關封面（Critical）。v2 測試包含錯誤題材、額外欄位、缺欄、金額錯誤、XML 轉義、長文、N/A、門檻及回歸。可控 SVG 僅確保指定文字與結構，不保證字型、圖像美感、實體印刷或跨模型一致性；必要時人工檢查。無圖像能力一律 not_verified。
 
 使用方法：python scripts/validate-skill.py；python -m unittest discover -s tests -p 'test_*.py'；python scripts/build-package.py。選用依賴見 requirements-dev.txt。
+
+## v2.1 補充
+加入真實字型量測、多行原文保留、字形檢查、半立體候選圖及 PNG 安全盒外像素回歸。參見 [分層渲染](layered-rendering.md) 與 [測試計畫](../tests/visual-regression-v21.md)。字型測試若 skipped 不列通過，視覺審查仍由人或具視覺能力的 Agent 進行。
