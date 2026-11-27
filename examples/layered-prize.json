@@ -1,0 +1,8 @@
+{
+  "template": "prize-announcement",
+  "fields": {
+    "stage": "第一關結束",
+    "title": "本關獲得獎金",
+    "amount": "$11,000"
+  }
+}
