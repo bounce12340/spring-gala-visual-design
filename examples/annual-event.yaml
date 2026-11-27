@@ -1,0 +1,35 @@
+# Fictional sample only; replace with confirmed data before use.
+year: null
+template: prize-announcement
+canvas:
+  aspect_ratio: "16:9"
+  background: "#FBF6EA"
+style:
+  mode: elegant-playful
+  primary_color: "#193F70"
+  accent_color: "#D4AF65"
+  typography: ming-style
+  decoration_density: low
+  laurel: false
+  exclamation_decorations: false
+content:
+  stage: "決賽結束"
+  title: "本關獲得獎金"
+  currency: "TWD"
+  award_basis: null
+  awards:
+    - rank: "第二名"
+      amount: 10000
+      icon: silver-trophy
+    - rank: "第一名"
+      amount: 15000
+      icon: gold-trophy
+edit:
+  reference: null
+  locked: [layout, title, stage, background, illustrations]
+  editable: [content.awards]
+  dependent: [text-fit]
+constraints:
+  allow_extra_text: false
+  verify_all_numbers: true
+  output_count: 1
