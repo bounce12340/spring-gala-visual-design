@@ -18,3 +18,6 @@
 - [ ] 可編輯或印刷要求如有指定，確認真正達成，否則揭露限制。
 
 任一硬性條件不符，修正後再交付；工具反覆失敗時改用可控編輯或文字合成（如可用），不得無限重試或把已知錯誤當成最終品。
+
+## v1.2.0 正式交付判定
+依 [品質關卡](quality-gates.md)、[品質評分](evaluation-rubric.md)、[缺失分級](defect-classification.md)、[審查規範](reviewer-protocol.md) 與 [回歸檢查](regression-testing.md) 完成 G1–G3。原始分數 ≥90、未解決 Critical／Major 為零、必要驗證 pass 且實際成品已檢視方可交付。缺少驗證不得當作 N/A。單張與整組均須驗收。報告及評分應依證據，不等於使用者批准。
