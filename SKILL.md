@@ -2,7 +2,7 @@
 name: spring-gala-visual-design
 description: 新春年會視覺設計系統。Create or revise elegant, playful, readable corporate gala visuals including event covers, game rules, flow diagrams, prize announcements, and food or queue signs. Use when asked for 年會、春酒、尾牙、抽獎、頒獎、團體遊戲、領取動線 or matching an approved gala graphic.
 metadata:
-  version: "1.3.0"
+  version: "2.0.0"
   language: zh-TW
 ---
 
@@ -39,6 +39,13 @@ Spring Gala Visual Design System
 - 使用 [設計參數](assets/design-tokens.json) 與 [SVG 候選母版](assets/templates/README.md) 作為可重現基礎，使用者已核准母版優先。
 - 精確文字優先可控排版，插畫與文字分層；依 [混合式渲染](references/hybrid-rendering.md) 執行。無程式環境可依規範手動操作。
 - 生成後核對完整內容契約；題材錯置或擅加活動事實屬 Critical，不得交付。候選母版不等同核准成品。
+
+## 系統驗證與確定性備援（v2.0.0）
+- 精確文字優先以 [SVG 候選母版](assets/templates/README.md) 及可控排版完成。選用 [文字渲染工具](scripts/render-template.py) 要求所有欄位完整且拒絕多餘欄位、錯誤母版、超長文字；仍必須實際目視檢查，不得把解析成功當成成品合格。
+- 按 [系統驗證](references/system-verification.md) 分層執行：A 結構與程式、B 確定性輸出與視覺、C 跨 Agent 實測。A 不可取代 B/C。CI 與封裝均選用，不綁定特定模型。
+- 每次生成後先驗證任務身份（題材、母版、內容清單、張數），不符合直接阻擋。若同次請求有多張圖，須分別固定內容契約，不可混用提示或生成無關活動封面。
+- 如平台工具直接將未驗收圖顯示給使用者，立即標示為草稿及指出缺失；不得將它稱為合格成品。必要時切換確定性排版，仍需符合用戶指定的輸出媒介。
+- [封裝工具](scripts/build-package.py) 以固定白名單產生完整 ZIP 與單檔指令；私人素材及真實年度資料不得進入公開包。僅使用者明確批准才能更新正式母版。
 
 ## 執行順序
 1. G1：判斷用途（投影、印刷、社群等）及建立內容清單。優先使用當前需求和指定圖，只有缺少會實質改變成品的資訊才詢問。
