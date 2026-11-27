@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Spring Gala Design Request",
+  "type": "object",
+  "required": [
+    "template",
+    "canvas",
+    "content",
+    "constraints"
+  ],
+  "properties": {
+    "year": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "template": {
+      "enum": [
+        "event-cover",
+        "game-rules",
+        "event-flow",
+        "prize-announcement",
+        "queue-guidance",
+        "general-notice"
+      ]
+    },
+    "canvas": {
+      "type": "object",
+      "required": [
+        "aspect_ratio"
+      ],
+      "properties": {
+        "aspect_ratio": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*:[1-9][0-9]*$"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "background": {
+          "type": "string"
+        }
+      }
+    },
+    "style": {
+      "type": "object"
+    },
+    "content": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stage": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currency": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "award_basis": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "awards": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "rank",
+              "amount"
+            ],
+            "properties": {
+              "rank": {
+                "type": "string",
+                "minLength": 1
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Nonnegative whole currency units for the example; use confirmed minor-unit integers if needed."
+              },
+              "icon": {
+                "type": "string"
+              },
+              "breakdown": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "label",
+                    "amount"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "amount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Nonnegative whole currency units for the example; use confirmed minor-unit integers if needed."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "participant_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "advancing_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "direction": {
+          "enum": [
+            "left-to-right",
+            "right-to-left"
+          ]
+        },
+        "required_text": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "edit": {
+      "type": "object",
+      "properties": {
+        "reference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "locked": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "editable": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "dependent": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "required": [
+        "output_count"
+      ],
+      "properties": {
+        "output_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "allow_extra_text": {
+          "type": "boolean"
+        },
+        "verify_all_numbers": {
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "template": {
+            "const": "prize-announcement"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "content": {
+            "required": [
+              "awards"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
