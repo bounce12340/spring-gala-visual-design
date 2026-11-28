@@ -175,7 +175,9 @@ class SecurityTests(unittest.TestCase):
             b=G.bind_evidence(task,q,[p]);self.assertEqual(b["delivery_status"],"not_verified")
             att={**b["expected_binding"],"skill_version":ct.VERSION,"report_sha256":b["report_sha256"],"status":"pass","reviewer":"fictional test reviewer","evidence":"synthetic protocol fixture"}
             digest=ct.sha(ct.canonical(att))
-            self.assertEqual(G.verify_attestation(task,q,[p],att,trusted_attestation_sha256=digest)["delivery_status"],"pass")
+            bound=G.verify_attestation(task,q,[p],att,trusted_attestation_sha256=digest)
+            self.assertEqual(bound["delivery_status"],"not_verified")
+            self.assertEqual(bound["evidence_status"],"bound")
             Image.new("RGB",(1600,900),"black").save(p)
             with self.assertRaises(ValueError):G.verify_attestation(task,q,[p],att,trusted_attestation_sha256=digest)
     def test_dpi_missing(self):

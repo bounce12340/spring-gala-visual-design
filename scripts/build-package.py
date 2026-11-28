@@ -12,11 +12,13 @@ OUT = ROOT / "dist"
 REFERENCES = (
     "design-system", "templates", "workflows", "quality-checklist",
     "preferences-and-anti-patterns", "agent-portability", "quality-gates",
-    "evaluation-rubric", "defect-classification", "reviewer-protocol",
+    "evaluation-rubric", "defect-classification", "reviewer-protocol", "workflow-v3", "migration-v3",
     "regression-testing", "feedback-protocol", "hybrid-rendering", "visual-examples", "system-verification", "layered-rendering", "master-registry", "fidelity-routing", "native-generation-benchmark", "hardening-v23", "execution-v24",
 )
 TEMPLATES = ("event-cover","prize-announcement","prize-ranking","game-rules",
              "game-video","event-flow","queue-guidance","general-notice")
+STANDALONE_REFERENCES = ("design-system", "templates", "preferences-and-anti-patterns",
+                         "workflow-v3", "migration-v3", "native-generation-benchmark")
 FILES = [
     "SKILL.md", "README.md", "CHANGELOG.md", "CONTRIBUTING.md", "SECURITY.md", ".gitignore", "assets/README.md",
     "assets/design-tokens.json", "assets/templates/README.md",
@@ -37,6 +39,10 @@ FILES = [
     "assets/premium/README.md", *[f"assets/premium/{x}.svg" for x in ("coins","trophy","gift","tablet","megaphone","music")],
     "scripts/replay-master.py", "tests/test_replay.py", "examples/private-master-manifest.json",
     "scripts/contracts.py", "scripts/task-gate.py", "scripts/render-adaptive.py", "scripts/normalize-print.py", "tests/test_hardening.py", "tests/defect-register-v23.md", "scripts/language-review.py", "scripts/generation-adapter.py", "tests/test_execution.py", "tests/defect-register-v24.md",
+    "scripts/gala.py",
+    *[f"scripts/gala/{name}.py" for name in ("__init__", "__main__", "legacy", "model", "artifacts", "backends", "reviews", "store", "workflow", "cli")],
+    *[f"tests/test_v3_{name}.py" for name in ("artifacts", "model", "store", "workflow", "cli", "batch", "regressions")],
+    "examples/v3-game.json", "tests/defect-disposition-v3.md", "tests/verification-v3.0.0.md",
 ]
 
 
@@ -71,7 +77,7 @@ def build(root=ROOT, out=OUT):
     data={p:read(p) for p in FILES}
     standalone = unlink_local(data["SKILL.md"].decode("utf-8"))
     standalone += "\n\n## 單檔使用說明\n以下附上文字規範；SVG、JSON 與程式未內嵌，選用工具請從公開套件取得。無工具可按規則手動執行。\n"
-    for name in REFERENCES:
+    for name in STANDALONE_REFERENCES:
         standalone += "\n\n---\n\n" + unlink_local(data[f"references/{name}.md"].decode("utf-8"))
     if any((out/n).is_symlink() for n in ("SKILL.standalone.md","spring-gala-visual-design.zip")):raise ValueError("Symlinked output file")
     (out/"SKILL.standalone.md").write_text(standalone, encoding="utf-8")

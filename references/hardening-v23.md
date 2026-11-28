@@ -1,3 +1,5 @@
+> Historical v2 implementation notes. For new managed runs, use [Workflow v3](workflow-v3.md). These notes do not authorize delivery or override the current SKILL.md.
+
 # v2.3 品質及生成可靠性
 G0：用單一任務資料契約與獨立 ID 編譯生成指令。若平台支援獨立請求，使用新上下文，只傳當前任務及指定參考圖，不傳 QA 報告、其他圖片或歷史金額。若工具無法隔離，標 not_verified；輸出跑題即 Critical，有限重試後改用備援，不能宣稱已防止原生模型跑題。
 G1：依任務類型驗證必要欄位、非空文字、名次、分項、數值與顯示金額、尺寸、方向及鎖定衝突。金額必須以結構化數字驗證，不能用字形存在性當作語意正確。繁簡中文需逐字對照原始要求，語意及地區用字由審查者確認，不以字型 cmap 認證。可疑名次範圍及語意相同但名稱不同者需人工核對。

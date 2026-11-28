@@ -8,3 +8,6 @@ local-assets/
 annual-data/
 outputs/
 dist/
+gala-workspace/
+.gala/
+deliveries/

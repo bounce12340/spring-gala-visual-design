@@ -27,6 +27,8 @@ def validate(root=ROOT):
     if not 1 <= len(front.get("description", "")) <= 1024:
         errors.append("Invalid description length")
     version = front.get("metadata", {}).get("version")
+    if version != ct.VERSION:
+        errors.append("Engine and skill version mismatch")
     if not re.fullmatch(r"\d+\.\d+\.\d+", str(version)):
         errors.append("Invalid version")
     if f"v{version}" not in (root / "README.md").read_text(encoding="utf-8"):

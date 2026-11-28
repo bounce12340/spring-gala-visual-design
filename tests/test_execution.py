@@ -86,7 +86,4 @@ class ExecutionTests(unittest.TestCase):
     def test_input_copy(self):
         r=req();t=G.compile_task(r);r["content"]["title"]="changed";G.validate_task(t)
         self.assertEqual(t["request"]["content"]["title"],"團體獎")
-    def test_single_workflow(self):
-        s=(ROOT/"SKILL.md").read_text();self.assertEqual(s.count("## 唯一執行順序"),1)
-        self.assertEqual([s.index("### G"+str(i)) for i in range(5)],sorted(s.index("### G"+str(i)) for i in range(5)))
 if __name__=="__main__":unittest.main()

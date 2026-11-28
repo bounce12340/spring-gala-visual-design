@@ -1,4 +1,20 @@
-# 跨 Agent 原生生成基準（v2.2）
-固定同一版本與虛構文案；三種測試路徑必須獨立統計：A 原檔重用／像素驗證，B 確定性分層渲染，C 原生圖片生成。C 必須由實際具原生圖片能力的 Agent 執行，不能用 SVG、文字回覆或另一平台轉述替代。
-每種案例記錄平台／Agent／模型、工具版本、日期、技能版本、固定輸入及參考圖雜湊、首次輸出與修正輸出、G1/G2/G3、六維評分、Critical/Major/Minor、用戶批准。未完成記 not_verified；同樣美感的主觀判斷需人工或具視覺能力審查者。
-公開案例：虛構獎金單圖、三段規則長文、只改金額、兩張系列、沒有圖像工具。不得使用真實年會數據、原圖或私有 prompt 作為公開 benchmark。至少記錄首次結果，不得以重抽樣取代首次通過率。具備圖像生成但無圖片輸出檢查能力時，不得標示通過。
+# Native generation benchmark protocol
+
+Keep exact reuse, deterministic rendering and native generation separate. A
+unit-test backend, SVG renderer or imported file cannot establish native quality.
+
+For each actual native call record platform/model/tool identifier when available,
+timestamp, engine version, complete nonempty prompt, exact contract, reference
+hashes, first output and retry outputs. Public cases must be fictional; private
+user artwork and event data stay private.
+
+A task-switch test supplies a complete independently compiled request on every
+call. Omitted/null/incomplete prompts are malformed-request experiments; do not
+infer failure under the correct adapter contract. Never copy a generated QA
+infographic's fabricated rates, dates or scores into evaluation evidence.
+
+Inspect actual topic, text/numbers, omissions/extras, order/direction, reference
+preservation, dimensions, legibility and style. Record actual reviewer kind and
+observations. Missing inspection is `not_verified`; retries do not replace first
+attempts. Small samples cannot establish a general success rate. Cross-agent
+portability requires actual execution on those agents/platforms.

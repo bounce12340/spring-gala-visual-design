@@ -1,3 +1,5 @@
+> Historical v2 implementation notes. For new managed runs, use [Workflow v3](workflow-v3.md). These notes do not authorize delivery or override the current SKILL.md.
+
 # 系統驗證（v2.0）
 驗證分三層：A 結構／Schema／單元測試／ZIP；B 確定性 SVG 文字替換、實際渲染與視覺審查；C 跨 Agent 原生生成及最小修改。A 通過不代表 B/C 已通過。每一測試須留證據、版本、工具及結果，不可預填通過。首次通過率以真實首次結果計算；任何缺失不得透過反覆抽樣隱藏。
 

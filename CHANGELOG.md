@@ -1,5 +1,22 @@
 # 版本紀錄（Changelog）
 
+## 3.0.0 — Managed workflow architecture
+
+- Replaced optional orchestration with one persistent Pipeline and shared CLI/API.
+- Added immutable task/reference/candidate snapshots, SQLite states/events,
+  optimistic concurrency, export recovery and exact evidence binding.
+- Resolved source-to-target edit fields, default locks and mandatory pixel regression;
+  measured edits reproduce source pixels with the actual renderer/font.
+- Bound ordered batches to members and enforced whole-batch checks on member export,
+  including identical decoded pixels hidden by metadata changes.
+- Replaced caller-digest approval with labelled operator-recorded reviews;
+  no reviewer authentication, independence or user approval is inferred.
+- Separated wire schema from engine version, retained useful rendering utilities,
+  and removed historical workflow concatenation from the active standalone skill.
+- Added end-to-end, concurrency, recovery, CLI and extracted-package checks.
+- Corrected interpretation of earlier null/incomplete-prompt native experiments.
+  Software tests do not establish native-model accuracy or visual acceptance.
+
 ## 2.4.0 — 執行與驗收完整性
 - 統一 G0–G4、任務適用性、參考強制驗證、模板欄位白名單。
 - 新增保守語文檢查、宿主可接入的生成介面、批次身份與輸出驗證。

@@ -1,3 +1,5 @@
+> Historical v2 implementation notes. For new managed runs, use [Workflow v3](workflow-v3.md). These notes do not authorize delivery or override the current SKILL.md.
+
 # 三道品質驗收關卡（Quality Gates）
 
 本規範適用每張圖片、每次修改及每組系列。不得將提示詞、生成成功訊息、檔名或預覽的存在視為成品已驗收。

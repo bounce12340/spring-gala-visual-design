@@ -1,3 +1,5 @@
+> Historical v2 implementation notes. For new managed runs, use [Workflow v3](workflow-v3.md). These notes do not authorize delivery or override the current SKILL.md.
+
 # 生成、修改、系列與交付
 
 ## 需求與內容

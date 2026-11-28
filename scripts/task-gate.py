@@ -118,8 +118,8 @@ def verify_attestation(task,report,files,attestation,*,trusted_attestation_sha25
         if attestation.get(k)!=v:raise ValueError("Attestation mismatch: "+k)
     if attestation.get("status")!="pass" or not ct.nonblank(attestation.get("reviewer")) or not ct.nonblank(attestation.get("evidence")):
         raise ValueError("Missing trusted review evidence")
-    bound.update(evidence_status="pass",delivery_status="pass")
-    bound["reason"]="Trusted external attestation matches exact task/report/artifacts; no automated visual certification"
+    bound.update(evidence_status="bound",delivery_status="not_verified")
+    bound["reason"]="A caller-supplied digest proves correspondence only, not reviewer identity or observation truth. Use the v3 pipeline for an explicitly labelled recorded review."
     return bound
 
 def main():

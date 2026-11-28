@@ -1,0 +1,10 @@
+{
+  "template": "game-rules",
+  "canvas": {"aspect_ratio": "16:9", "width": 1600, "height": 900, "background": "#FBF6EA"},
+  "content": {
+    "title": "趣味問答", "stage": "第一關", "participant_count": 8, "advancing_count": 4,
+    "rules": ["遊戲道具：桌上平板", "準備動作：由桌長開啟遊戲頁面", "遊戲方式：各桌依題目選擇正確答案"],
+    "notice": "依分數排名，取前 4 桌晉級"
+  },
+  "constraints": {"output_count": 1, "allow_extra_text": false, "verify_all_numbers": true}
+}

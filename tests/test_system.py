@@ -97,8 +97,8 @@ class SystemTests(unittest.TestCase):
                 self.assertEqual(set(z.namelist()), {"spring-gala-visual-design/"+p for p in packager.FILES})
                 self.assertIsNone(z.testzip())
             standalone = (Path(a)/"SKILL.standalone.md").read_text(encoding="utf-8")
-            self.assertIn('version: "2.4.0"', standalone)
-            self.assertIn("系統驗證", standalone)
+            self.assertIn('version: "3.0.0"', standalone)
+            self.assertIn("Workflow v3", standalone)
 
 
 if __name__ == "__main__":

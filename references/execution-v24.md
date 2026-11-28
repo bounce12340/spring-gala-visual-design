@@ -1,3 +1,5 @@
+> Historical v2 implementation notes. For new managed runs, use [Workflow v3](workflow-v3.md). These notes do not authorize delivery or override the current SKILL.md.
+
 # v2.4 執行與驗收完整性
 SKILL.md 為唯一權威流程，歷史章節不得覆寫。
 - 適用性從任務推導；修改需實際參考圖，含參考、series_id 或多輸出時系列適用。生成、輸出檢查、綁定、驗證 attestation 皆須實際參考圖。

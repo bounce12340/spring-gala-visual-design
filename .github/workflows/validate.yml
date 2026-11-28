@@ -31,6 +31,8 @@ jobs:
           python scripts/render-layered.py examples/layered-prize.json outputs/prize.svg --font "$FONT" --font-index "$INDEX" --png outputs/prize.png --report outputs/prize.json
           python scripts/render-layered.py examples/layered-game.json outputs/game.svg --font "$FONT" --font-index "$INDEX" --png outputs/game.png --report outputs/game.json
       - run: python scripts/build-package.py
+      - name: Run the extracted package workflow
+        run: python tests/package_smoke.py
       - uses: actions/upload-artifact@v4
         with:
           name: skill-package-python-${{ matrix.python-version }}

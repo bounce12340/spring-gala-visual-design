@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 import unicodedata
-VERSION="2.4.0"
+from gala import __version__ as VERSION
 
 def unique_pairs(pairs):
     result={}
