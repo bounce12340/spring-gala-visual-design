@@ -1,7 +1,7 @@
-# 虛構示例，非實際驗收；JSON 語法是 YAML 1.2 的子集。
+# 虛構報告；僅 policy 計算示例，非正式交付。
 {
   "artifact_id": "fictional-example-01",
-  "skill_version": "1.2.0",
+  "skill_version": "2.3.0",
   "review_type": "self-review",
   "visual_inspected": true,
   "series_task": true,

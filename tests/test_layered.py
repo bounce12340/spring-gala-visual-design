@@ -44,7 +44,7 @@ class LayeredTests(unittest.TestCase):
     def test_measured_prize(self):
         req,report=self.render("prize")
         self.assertTrue(renderer.verify_report(req,report))
-        self.assertEqual(renderer.svg_fields(renderer.svg_tree(report)),req["fields"])
+        self.assertEqual(renderer.svg_fields(renderer.svg_tree(report,self.face)),req["fields"])
 
     def test_long_game_wrap_exact(self):
         req,report=self.render("game")
@@ -79,7 +79,7 @@ class LayeredTests(unittest.TestCase):
         req["fields"]["body3"]="請回答問題，\n選擇正確答案"
         report=renderer.make_layout(req,self.face)
         self.assertTrue(renderer.verify_report(req,report))
-        self.assertEqual(renderer.svg_fields(renderer.svg_tree(report)),req["fields"])
+        self.assertEqual(renderer.svg_fields(renderer.svg_tree(report,self.face)),req["fields"])
 
     def test_extra_fields(self):
         req=request("prize")
@@ -113,9 +113,9 @@ class LayeredTests(unittest.TestCase):
 
     def test_escaped_svg_roundtrip(self):
         req=request("prize")
-        req["fields"]["amount"]="A&B < C"
+        req["fields"]["title"]="A&B < C"
         report=renderer.make_layout(req,self.face)
-        xml=ET.tostring(renderer.svg_tree(report).getroot())
+        xml=ET.tostring(renderer.svg_tree(report,self.face).getroot())
         self.assertEqual(renderer.svg_fields(ET.ElementTree(ET.fromstring(xml))),req["fields"])
 
     def test_pixel_regression(self):
@@ -124,8 +124,8 @@ class LayeredTests(unittest.TestCase):
         b=renderer.make_layout(req,self.face)
         pa,pb=renderer.png_bytes(a,self.face),renderer.png_bytes(b,self.face)
         self.assertNotEqual(pa,pb)
-        self.assertEqual(renderer.compare_revision(a,b,["amount"],pa,pb)["outside_box_pixels"],"pass")
-        self.assertEqual(renderer.compare_revision(a,b,["amount"],pa,pb)["status"],"pass")
+        self.assertEqual(renderer.compare_revision(a,b,["amount"],pa,pb,expected=req,face=self.face)["outside_box_pixels"],"pass")
+        self.assertEqual(renderer.compare_revision(a,b,["amount"],pa,pb,expected=req,face=self.face)["status"],"pass")
 
     def test_pixel_tampering_rejected(self):
         req,a=self.render("prize")
@@ -133,13 +133,13 @@ class LayeredTests(unittest.TestCase):
         im=Image.open(io.BytesIO(pa)).convert("RGBA")
         ImageDraw.Draw(im).rectangle((0,0,30,30),fill="#000000")
         out=io.BytesIO();im.save(out,format="PNG")
-        self.assertEqual(renderer.compare_revision(a,a,["amount"],pa,out.getvalue())["status"],"fail")
+        self.assertEqual(renderer.compare_revision(a,a,["amount"],pa,out.getvalue(),expected=req,face=self.face)["status"],"fail")
 
     def test_locked_text_rejected(self):
         req,a=self.render("prize")
         req["fields"]["stage"]="第二關結束"
         b=renderer.make_layout(req,self.face)
-        self.assertIn("locked:stage",renderer.compare_revision(a,b,["amount"])["differences"])
+        self.assertIn("locked:stage",renderer.compare_revision(a,b,["amount"],expected=req,face=self.face)["differences"])
 
     def test_png_dimensions_and_background(self):
         for kind in ("prize","game"):

@@ -18,3 +18,6 @@
 - Agent 驗收通過與使用者確認滿意是兩個狀態，只有使用者明確確認才能標 approved master。
 
 詳見 [評分](evaluation-rubric.md)、[缺失分級](defect-classification.md)、[審查](reviewer-protocol.md)、[回歸](regression-testing.md)。
+
+## v2.3 補充
+G1–G3 仍有效，增加 G0 與 G4、單項門檻與實際成品證據綁定；依 [強化規範](hardening-v23.md) 執行。

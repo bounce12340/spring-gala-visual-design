@@ -13,7 +13,7 @@ JSON 是工具輸入格式；YAML 報告範例供人類或支援 YAML 的 Agent 
 
 - validate-content：JSON Schema 與分項加總、晉級數、比例、修改範圍等基本規則。無法確認資料是否與使用者原始需求一致，或實際成品是否正確。
 - evaluate-quality：依人工／Agent 填寫的報告計算加權分數、等級及交付判定。未四捨五入分數決定門檻；只計未解決缺失。它不讀取影像、不驗證證據真實性，也不是獨立審查者。
-- 結束碼：0 通過；1 不通過或未驗證；2 輸入錯誤、檔案錯誤或缺少依賴。N/A 必須有理由；未驗證不能當作 N/A。
+- 結束碼：0 政策或資料計算通過（非交付）；1 不通過或未驗證；2 輸入錯誤、檔案錯誤或缺少依賴。N/A 必須有理由；未驗證不能當作 N/A。
 - 不執行任何網路請求、不上傳資料、不修改輸入檔。未授權不得自動安裝依賴。
 
 ## v2.0.0
@@ -39,3 +39,12 @@ python scripts/render-layered.py examples/layered-game.json game.svg --font "/pa
 python scripts/replay-master.py private/manifest.json private/request.json output.png --report evidence.json
 ``
 相同欄位、來源、版型及版本則逐位元重用原檔；有變更必須逐欄提供綁定來源雜湊、舊值、新值與補丁雜湊的 PNG，工具只允許在登錄矩形內貼合。候選需明確允許預覽；有批准證據欄位也不代表工具可核實使用者批准。輸出 evidence 預設未完成內容及視覺審查。不得將私有素材提交公開。
+
+## v2.3 可選工具
+- python scripts/task-gate.py compile examples/design-request.json task.json
+- python scripts/render-adaptive.py task.json image.png --font /path/to/font.ttc --report evidence.json
+- python scripts/task-gate.py check task.json image.png
+
+字型路徑及 index 依本機設定。新工具先檢查任務，單次渲染一個獨立輸出；批次須拆成不同任務並另驗整組。動態母版為簡化候選，不是高擬真生成。品質評分 CLI 回傳 policy_status；未提供可信證據，delivery_status 不得為 pass。verify_attestation 的 trusted digest 必須從獨立可信來源取得；程式不會核實人類審查真偽。公開封裝需 POSIX no-follow 支援。舊版函式 compare_revision 現要求 expected 與 face；缺少證據即 not_verified。
+
+印刷轉換：python scripts/normalize-print.py input.png output.png --paper A3 --orientation landscape --dpi 300 --report print-evidence.json 。僅等比例留白，不裁切或拉伸；原始像素不足時須明確允許放大，報告保留有效來源 DPI 與尚未驗證色彩狀態。

@@ -30,26 +30,26 @@ class QualityTests(unittest.TestCase):
     def test_example(self):
         result = quality.evaluate(self.report)
         self.assertEqual(result["weighted_score"], 96.25)
-        self.assertEqual(result["delivery_status"], "pass")
+        self.assertEqual(result["policy_status"], "pass")
         self.assertEqual(result["user_approval"], "pending")
 
     def test_critical_veto(self):
         self.report["defects"][0]["severity"] = "critical"
-        self.assertEqual(quality.evaluate(self.report)["delivery_status"], "fail")
+        self.assertEqual(quality.evaluate(self.report)["policy_status"], "fail")
 
     def test_major_veto(self):
         self.report["defects"][0]["severity"] = "major"
-        self.assertEqual(quality.evaluate(self.report)["delivery_status"], "fail")
+        self.assertEqual(quality.evaluate(self.report)["policy_status"], "fail")
 
     def test_missing_visual_inspection(self):
         self.report["visual_inspected"] = False
-        self.assertEqual(quality.evaluate(self.report)["delivery_status"], "not_verified")
+        self.assertEqual(quality.evaluate(self.report)["policy_status"], "not_verified")
 
     def test_unknown_score(self):
         self.report["scores"]["readability"].update(status="not_verified", score=None)
         result = quality.evaluate(self.report)
         self.assertIsNone(result["weighted_score"])
-        self.assertEqual(result["delivery_status"], "not_verified")
+        self.assertEqual(result["policy_status"], "not_verified")
 
     def test_na_renormalization(self):
         self.report["series_task"] = self.report["edit_task"] = False
@@ -74,13 +74,13 @@ class QualityTests(unittest.TestCase):
             entry["score"] = 89.999
         result = quality.evaluate(self.report)
         self.assertEqual(result["weighted_score"], 90.0)
-        self.assertEqual(result["delivery_status"], "fail")
+        self.assertEqual(result["policy_status"], "fail")
         self.assertEqual(result["grade"], "B")
 
     def test_known_failure_precedes_unknown(self):
         self.report["visual_inspected"] = False
         self.report["gates"]["G2"]["status"] = "fail"
-        self.assertEqual(quality.evaluate(self.report)["delivery_status"], "fail")
+        self.assertEqual(quality.evaluate(self.report)["policy_status"], "fail")
 
 
 class ContentTests(unittest.TestCase):

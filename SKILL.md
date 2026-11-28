@@ -2,7 +2,7 @@
 name: spring-gala-visual-design
 description: 新春年會視覺設計系統。Create or revise elegant, playful, readable corporate gala visuals including event covers, game rules, flow diagrams, prize announcements, and food or queue signs. Use when asked for 年會、春酒、尾牙、抽獎、頒獎、團體遊戲、領取動線 or matching an approved gala graphic.
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
   language: zh-TW
 ---
 
@@ -60,6 +60,13 @@ Spring Gala Visual Design System
 - 優先使用已確認分層母版。扁平歷史 PNG 不冒稱可編輯；需改字時先準備及目視確認指定區域補丁，再以 [私有原圖工具](scripts/replay-master.py) 驗證盒外 RGBA 像素不變。補丁的文字、美感、批准證據仍需審查；候選不得自行標 approved。
 - [原創立體素材庫](assets/premium/README.md) 含六種獨立 SVG 圖示，已融入兩款公開候選母版。保持低裝飾密度與原系列優先；素材層與文字層仍分開。
 - 依 [原生生成基準](references/native-generation-benchmark.md) 分開統計原檔重用、確定性渲染與原生生成。未實測的 Agent 不標通過。G1–G3、90 分及 Critical/Major 阻擋規則維持不變。
+
+## 生成可靠性與可信驗收（v2.3.0）
+- 依 [強化規範](references/hardening-v23.md) 增加 G0 任務隔離與 G4 證據綁定；既有 G1–G3 保留。
+- 依任務專屬資料契約檢查，逐字保留指定內容。選用 [任務閘門](scripts/task-gate.py) 及 [動態候選渲染](scripts/render-adaptive.py)，實際驗證輸出尺寸、張數、DPI、內容與版面。
+- 各適用評分最低門檻為資訊100、可讀性90、風格85、版面85、系列90、修改100，總分至少90；Critical/Major 阻擋。計分通過不是證據通過。只有獨立可信審查紀錄綁定成品及任務方可正式交付；使用者拒絕不得發布。
+- 回歸必須包含預期新值、完整鎖定元素、可信母版區域及真實 PNG。不得用兩張無關圖、過期報告或未驗證雜湊宣稱通過。
+- 原生模型隔離、生成美感、跨 Agent 實測及使用者批准仍需個別證據，不能由軟體測試代替。
 
 ## 執行順序
 1. G1：判斷用途（投影、印刷、社群等）及建立內容清單。優先使用當前需求和指定圖，只有缺少會實質改變成品的資訊才詢問。

@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Build standalone instructions and deterministic allowlisted package."""
 import re
+import os
+import stat
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -10,7 +13,7 @@ REFERENCES = (
     "design-system", "templates", "workflows", "quality-checklist",
     "preferences-and-anti-patterns", "agent-portability", "quality-gates",
     "evaluation-rubric", "defect-classification", "reviewer-protocol",
-    "regression-testing", "feedback-protocol", "hybrid-rendering", "visual-examples", "system-verification", "layered-rendering", "master-registry", "fidelity-routing", "native-generation-benchmark",
+    "regression-testing", "feedback-protocol", "hybrid-rendering", "visual-examples", "system-verification", "layered-rendering", "master-registry", "fidelity-routing", "native-generation-benchmark", "hardening-v23",
 )
 TEMPLATES = ("event-cover","prize-announcement","prize-ranking","game-rules",
              "game-video","event-flow","queue-guidance","general-notice")
@@ -33,24 +36,44 @@ FILES = [
     "scripts/render-layered.py", "tests/test_layered.py", "tests/visual-regression-v21.md",
     "assets/premium/README.md", *[f"assets/premium/{x}.svg" for x in ("coins","trophy","gift","tablet","megaphone","music")],
     "scripts/replay-master.py", "tests/test_replay.py", "examples/private-master-manifest.json",
+    "scripts/contracts.py", "scripts/task-gate.py", "scripts/render-adaptive.py", "scripts/normalize-print.py", "tests/test_hardening.py", "tests/defect-register-v23.md",
 ]
 
 
 def build(root=ROOT, out=OUT):
-    root, out = root.resolve(), out.resolve()
+    if not hasattr(os,"O_NOFOLLOW") or not hasattr(os,"O_DIRECTORY"):
+        raise ValueError("Secure packaging requires POSIX no-follow support")
+    root=Path(root)
+    if root.is_symlink():raise ValueError("Symlinked repository root")
+    root, out = root.resolve(), Path(out).absolute()
+    if out.is_symlink() or any(p.is_symlink() for p in out.parents):raise ValueError("Symlinked output directory")
     out.mkdir(parents=True, exist_ok=True)
     def read(path):
-        source = root / path
-        if source.is_symlink() or not source.resolve().is_relative_to(root):
-            raise ValueError(f"Unsafe package path: {path}")
-        return source.read_bytes()
+        parts=Path(path).parts
+        if not parts or Path(path).is_absolute() or ".." in parts:
+            raise ValueError("Unsafe allowlist path")
+        # Reject every symlink component; open relative to pinned directory descriptors on POSIX.
+        fd=os.open(root,os.O_RDONLY|os.O_DIRECTORY)
+        try:
+            for part in parts[:-1]:
+                nxt=os.open(part,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW,dir_fd=fd)
+                os.close(fd);fd=nxt
+            f=os.open(parts[-1],os.O_RDONLY|os.O_NOFOLLOW,dir_fd=fd)
+            with os.fdopen(f,"rb") as stream:
+                st=os.fstat(stream.fileno())
+                if not stat.S_ISREG(st.st_mode) or st.st_nlink!=1:
+                    raise ValueError("Unsafe nonregular or hard-linked package entry")
+                return stream.read()
+        finally:os.close(fd)
     def unlink_local(text):
         return re.sub(r"\[([^\]]+)\]\(([^)]+)\)",
                       lambda m: m.group(0) if m[2].startswith("https://") else m[1], text)
-    standalone = unlink_local(read("SKILL.md").decode("utf-8"))
+    data={p:read(p) for p in FILES}
+    standalone = unlink_local(data["SKILL.md"].decode("utf-8"))
     standalone += "\n\n## 單檔使用說明\n以下附上文字規範；SVG、JSON 與程式未內嵌，選用工具請從公開套件取得。無工具可按規則手動執行。\n"
     for name in REFERENCES:
-        standalone += "\n\n---\n\n" + unlink_local(read(f"references/{name}.md").decode("utf-8"))
+        standalone += "\n\n---\n\n" + unlink_local(data[f"references/{name}.md"].decode("utf-8"))
+    if any((out/n).is_symlink() for n in ("SKILL.standalone.md","spring-gala-visual-design.zip")):raise ValueError("Symlinked output file")
     (out/"SKILL.standalone.md").write_text(standalone, encoding="utf-8")
     target = out/"spring-gala-visual-design.zip"
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as z:
@@ -58,7 +81,7 @@ def build(root=ROOT, out=OUT):
             info = zipfile.ZipInfo("spring-gala-visual-design/" + path, date_time=(2020,1,1,0,0,0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
-            z.writestr(info, read(path))
+            z.writestr(info, data[path])
     return target
 
 

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Optional structural checks, not image quality certification."""
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import contracts as ct
 import json
 import re
 import sys
@@ -36,6 +40,13 @@ def validate(root=ROOT):
             dest = (path.parent / link.split("#")[0]).resolve()
             if not dest.is_relative_to(root.resolve()) or not dest.exists():
                 errors.append(f"{path.name}: broken or unsafe link {link}")
+    def check_svg(tree,name):
+        ids=[n.get("id") for n in tree.iter() if n.get("id")]
+        if len(ids)!=len(set(ids)):errors.append(name+": duplicate SVG ID")
+        for n in tree.iter():
+            for value in n.attrib.values():
+                for ref in re.findall(r"url\(#([^)]*)\)",value):
+                    if ref not in ids:errors.append(name+": missing SVG reference "+ref)
     for path in sorted((root/"schemas").glob("*.json")):
         Draft202012Validator.check_schema(json.loads(path.read_text(encoding="utf-8")))
     templates = sorted((root/"assets/templates").glob("*.svg"))
@@ -43,6 +54,7 @@ def validate(root=ROOT):
         errors.append("Expected eight SVG candidates")
     for path in templates:
         tree = ET.parse(path)
+        check_svg(tree,path.name)
         nodes = list(tree.iter())
         fields = [n.get("data-field") for n in nodes if n.get("data-field")]
         if not fields or len(set(fields)) != len(fields):
@@ -69,6 +81,7 @@ def validate(root=ROOT):
             errors.append(f"{name}: unsafe artwork path")
             continue
         tree=ET.parse(path)
+        check_svg(tree,path.name)
         if tree.getroot().get("viewBox") != f"0 0 {canvas['width']} {canvas['height']}":
             errors.append(f"{name}: artwork canvas mismatch")
         for node in tree.iter():
@@ -81,7 +94,16 @@ def validate(root=ROOT):
             for value in node.attrib.values():
                 if "url(" in value and not re.fullmatch(r"url\(#[A-Za-z0-9_-]+\)",value):
                     errors.append(f"{name}: external artwork reference")
+        boxes={}
         for key,s in spec["slots"].items():
+            if s["style"] not in {"ink","navy","white","gold"} or s["align"] not in {"left","center"}:
+                errors.append(f"{name}.{key}: invalid style or alignment")
+            if s["max_size"]>min(512,canvas["height"]) or s["max_lines"]>20:
+                errors.append(f"{name}.{key}: excessive font size or lines")
+            box=(s["x"],s["y"],s["x"]+s["width"],s["y"]+s["height"])
+            for other,b in boxes.items():
+                if ct.rect_overlap(box,b):errors.append(f"{name}.{key}: overlaps {other}")
+            boxes[key]=box
             if not (s["x"]>=0 and s["y"]>=0 and s["width"]>0 and s["height"]>0
                     and s["x"]+s["width"]<=canvas["width"] and s["y"]+s["height"]<=canvas["height"]
                     and 0<s["min_size"]<=s["max_size"] and s["max_lines"]>=1):
@@ -91,6 +113,7 @@ def validate(root=ROOT):
         errors.append("Expected six original dimensional assets")
     for path in premium:
         tree=ET.parse(path)
+        check_svg(tree,path.name)
         if tree.getroot().get("viewBox")!="0 0 240 240":
             errors.append(f"{path.name}: unexpected asset size")
         for n in tree.iter():

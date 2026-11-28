@@ -63,7 +63,7 @@ class SystemTests(unittest.TestCase):
 
     def test_xml_escaping(self):
         req = fixture("render-prize.json")
-        req["fields"]["amount"] = "A&B < C"
+        req["fields"]["title"] = "A&B < C"
         tree = renderer.render(req["template"], req["fields"])
         parsed = ET.ElementTree(ET.fromstring(ET.tostring(tree.getroot())))
         self.assertTrue(renderer.compare_text(parsed, req["fields"]))
@@ -97,7 +97,7 @@ class SystemTests(unittest.TestCase):
                 self.assertEqual(set(z.namelist()), {"spring-gala-visual-design/"+p for p in packager.FILES})
                 self.assertIsNone(z.testzip())
             standalone = (Path(a)/"SKILL.standalone.md").read_text(encoding="utf-8")
-            self.assertIn('version: "2.2.0"', standalone)
+            self.assertIn('version: "2.3.0"', standalone)
             self.assertIn("系統驗證", standalone)
 
 

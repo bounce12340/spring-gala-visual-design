@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Optional QA report evaluator. Computes policy outcome; does not inspect images."""
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import contracts as ct
 import argparse
 import json
 import sys
@@ -15,11 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def load_json(path):
-    def reject_constant(value):
-        raise ValueError(f"Non-finite number: {value}")
-    with Path(path).open(encoding="utf-8") as file:
-        return json.load(file, parse_constant=reject_constant)
-
+    return ct.load(path)
 
 def validate_schema(data, name):
     try:
@@ -33,8 +33,11 @@ def validate_schema(data, name):
         raise ValueError("; ".join(f"{'/'.join(map(str, e.absolute_path))}: {e.message}" for e in errors))
 
 
+MINIMUM={"information_accuracy":100,"readability":90,"style_compliance":85,"layout_clarity":85,"series_consistency":90,"editing_precision":100}
 def evaluate(report):
     validate_schema(report, "qa-report.schema.json")
+    if report["skill_version"]!=ct.VERSION or not ct.nonblank(report["artifact_id"]):
+        raise ValueError("Wrong skill version or blank artifact ID")
     failed = []
     unknown = []
     total = Fraction(0)
@@ -59,6 +62,7 @@ def evaluate(report):
             unknown.append(f"score:{key}")
         else:
             total += Fraction(str(entry["score"])) * w
+            if entry["score"]<MINIMUM[key]:failed.append("dimension_below_minimum:"+key)
 
     for section in ("gates", "verification"):
         for key, entry in report[section].items():
@@ -86,6 +90,11 @@ def evaluate(report):
         raise ValueError("Duplicate defect IDs")
     open_defects = {severity: 0 for severity in ("critical", "major", "minor")}
     for defect in report["defects"]:
+        if not all(ct.nonblank(defect[k]) for k in ("id","location","expected","actual","evidence","fix")):
+            raise ValueError("Blank defect evidence or details")
+        if defect["status"]=="resolved" and defect["severity"] in ("critical","major"):
+            if not ct.nonblank(defect.get("resolution_evidence")):
+                failed.append("unverified_resolution:"+defect["id"])
         if defect["status"] == "open":
             open_defects[defect["severity"]] += 1
             if defect["severity"] in ("critical", "major"):
@@ -104,7 +113,9 @@ def evaluate(report):
         "weighted_score": None if score is None else round(float(score), 2),
         "grade": grade,
         "open_defects": open_defects,
-        "delivery_status": status,
+        "policy_status": status,
+        "delivery_status": "fail" if status=="fail" or report["user_approval"]=="rejected" else "not_verified",
+        "evidence_status": "not_verified",
         "failed": failed,
         "not_verified": unknown,
         "user_approval": report["user_approval"],
@@ -122,7 +133,7 @@ def main():
         print(str(exc), file=sys.stderr)
         return 2
     print(json.dumps(result, ensure_ascii=False, indent=2))
-    return 0 if result["delivery_status"] == "pass" else 1
+    return 0 if result["policy_status"] == "pass" else 1
 
 
 if __name__ == "__main__":

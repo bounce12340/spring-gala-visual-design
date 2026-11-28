@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Optional deterministic SVG text renderer; does not claim visual approval."""
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import contracts as ct
 import argparse
 import json
 import sys
@@ -41,6 +45,7 @@ def render(template, values):
             raise ValueError(f"Invalid single-line text: {field}")
         if len(value) > int(node.get("data-max-chars", "0")):
             raise ValueError(f"Text exceeds conservative character limit: {field}; adjust layout manually")
+        if field in ("amount","amount1","amount2") and not ct.amount_string(value):raise ValueError("Invalid monetary display")
         node.text = value
     title = tree.getroot().find(f"{{{NS}}}title")
     if title is not None:
@@ -59,7 +64,7 @@ def main():
     parser.add_argument("output", help="Output .svg file (must not exist)")
     args = parser.parse_args()
     try:
-        request = json.loads(Path(args.request).read_text(encoding="utf-8"))
+        request = ct.load(args.request)
         tree = render(request["template"], request["fields"])
         output = Path(args.output)
         if output.suffix.lower() != ".svg":

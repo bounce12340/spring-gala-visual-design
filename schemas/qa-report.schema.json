@@ -707,6 +707,10 @@
           "fix": {
             "type": "string",
             "minLength": 1
+          },
+          "resolution_evidence": {
+            "type": "string",
+            "minLength": 1
           }
         }
       }

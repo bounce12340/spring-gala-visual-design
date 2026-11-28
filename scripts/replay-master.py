@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Optional private raster-master reuse/patch. No network or automatic approval."""
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import contracts as ct
 import argparse
 import hashlib
 import io
@@ -8,7 +12,7 @@ import sys
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw
 
-VERSION = "2.2.0"
+VERSION = ct.VERSION
 
 
 def sha(data):
@@ -61,10 +65,10 @@ def outside_equal(before, after, boxes):
     return not any(ImageChops.multiply(c,mask).getbbox() for c in diff.split())
 
 
-def execute(root, master, request):
+def execute(root, master, request, *, trusted_manifest_sha256=None):
     if master.get("status") not in {"candidate","approved"}:
         raise ValueError("Rejected or unknown master status")
-    if master["status"]=="approved" and not master.get("approval_evidence"):
+    if master["status"]=="approved" and (not ct.nonblank(master.get("approval_evidence")) or trusted_manifest_sha256!=ct.sha(ct.canonical(master))):
         raise ValueError("Approved master requires explicit user approval evidence")
     if master.get("status")=="candidate" and request.get("allow_candidate") is not True:
         raise ValueError("Candidate requires explicit preview permission")
@@ -95,6 +99,18 @@ def execute(root, master, request):
     regions=master.get("editable",{})
     if not changes<=set(regions):
         raise ValueError("Changed field lacks a reviewed editable region")
+    all_boxes={k:validate_box(v,original.size) for k,v in regions.items()}
+    if not set(all_boxes)<=set(old):raise ValueError("Unknown editable field")
+    for field in changes:
+        box=all_boxes[field]
+        if box==(0,0,*original.size):raise ValueError("Full-canvas patch is not a local edit")
+        if any(ct.rect_overlap(box,b) for k,b in all_boxes.items() if k!=field):
+            raise ValueError("Patch intersects another registered field")
+    # All locked field regions must be registered for a trusted approved patch.
+    if master["status"]=="approved" and set(all_boxes)!=set(old):
+        raise ValueError("Approved patch requires geometry for all fields")
+    if sum((all_boxes[k][2]-all_boxes[k][0])*(all_boxes[k][3]-all_boxes[k][1]) for k in changes)>=original.width*original.height:
+        raise ValueError("Patch union covers whole canvas")
     output=original.copy()
     boxes=[]
     for field in sorted(changes):
@@ -118,7 +134,13 @@ def execute(root, master, request):
     for box in boxes:
         if not any(c.getbbox() for c in ImageChops.difference(original.crop(box),output.crop(box)).split()):
             raise ValueError("A declared changed field produced no pixel change")
-    buf=io.BytesIO();output.save(buf,format="PNG")
+    buf=io.BytesIO()
+    with Image.open(io.BytesIO(source)) as src:
+        from PIL import PngImagePlugin
+        meta=PngImagePlugin.PngInfo()
+        for k,v in src.text.items():meta.add_text(k,v)
+        options={k:src.info[k] for k in ("dpi","icc_profile","exif") if k in src.info}
+        output.save(buf,format="PNG",pnginfo=meta,**options)
     data=buf.getvalue()
     report.update(mode="bounded_patch",byte_identity=False,outside_box_pixels="pass",
                   output_sha256=sha(data),boxes=[list(b) for b in boxes])
@@ -131,17 +153,17 @@ def main():
     parser.add_argument("request",help="Local request JSON")
     parser.add_argument("output",help="New PNG path")
     parser.add_argument("--report",required=True,help="New JSON evidence path")
+    parser.add_argument("--trusted-manifest-sha256",help="Digest obtained from independently trusted manifest registry")
     args=parser.parse_args()
     try:
         manifest=Path(args.manifest)
-        master=json.loads(manifest.read_text(encoding="utf-8"))
-        request=json.loads(Path(args.request).read_text(encoding="utf-8"))
+        master=ct.load(manifest)
+        request=ct.load(args.request)
         output,report=Path(args.output),Path(args.report)
         if output.suffix.lower()!=".png" or report.suffix.lower()!=".json" or output.resolve()==report.resolve() or output.exists() or report.exists():
             raise ValueError("Use distinct new output PNG and report JSON")
-        data,evidence=execute(manifest.parent,master,request)
-        with output.open("xb") as f:f.write(data)
-        with report.open("x",encoding="utf-8") as f:json.dump(evidence,f,ensure_ascii=False,indent=2)
+        data,evidence=execute(manifest.parent,master,request,trusted_manifest_sha256=args.trusted_manifest_sha256)
+        ct.publish({output:data,report:json.dumps(evidence,ensure_ascii=False,indent=2).encode("utf-8")})
         print(json.dumps(evidence,ensure_ascii=False))
         return 0
     except (ValueError,OSError,KeyError,TypeError) as exc:

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
 """Optional layered renderer: measured, lossless text in SVG and optional PNG."""
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+import contracts as ct
 import argparse
 import hashlib
 import io
@@ -53,6 +57,7 @@ class FontFace:
 
 def text_tokens(text):
     result = TOKEN.findall(text)
+    result = [part for token in result for part in (re.findall(r"[0-9,]+/?",token) if re.fullmatch(r"[0-9,]+(?:/[0-9,]+)+",token) else [token]) ]
     if "".join(result) != text:
         raise ValueError("Tokenization did not preserve input")
     return result
@@ -138,7 +143,7 @@ def fit_text(text, slot, face):
 
 
 def load_layouts():
-    return json.loads((ART/"layouts.json").read_text(encoding="utf-8"))
+    return ct.load(ART/"layouts.json")
 
 
 def make_layout(request, face):
@@ -154,6 +159,7 @@ def make_layout(request, face):
     source = ART/spec["art"]
     fields = {}
     for k, slot in spec["slots"].items():
+        if k=="amount" and not ct.amount_string(values[k]):raise ValueError("Invalid monetary display")
         try:
             fields[k] = fit_text(values[k],slot,face)
         except ValueError as exc:
@@ -164,13 +170,46 @@ def make_layout(request, face):
             "fields":fields,"visual_review":"not_verified"}
 
 
-def verify_report(request, report):
-    return request["template"] == report["template"] and request["fields"] == {
-        key:"".join(("\n" if line["hard_break"] else "")+line["text"] for line in f["lines"])
-        for key,f in report["fields"].items()}
+def verify_report(request, report, face=None):
+    try:
+        config=load_layouts()
+        spec=config["templates"][request["template"]]
+        if report["template"]!=request["template"] or report["version"]!=ct.VERSION:
+            return False
+        if report["canvas"]!=config["canvas"] or report["art_sha256"]!=ct.sha((ART/spec["art"]).read_bytes()) or report["layout_sha256"]!=ct.sha((ART/"layouts.json").read_bytes()):
+            return False
+        if not ct.valid_hash(report["font"]["sha256"]) or set(report["fields"])!=set(spec["slots"]) or set(request["fields"])!=set(spec["slots"]):
+            return False
+        for key,f in report["fields"].items():
+            slot=spec["slots"][key]
+            if f["source"]!=request["fields"][key] or f["style"]!=slot["style"] or not slot["min_size"]<=f["size"]<=slot["max_size"] or not 1<=len(f["lines"])<=slot["max_lines"]:
+                return False
+            if "".join(("\n" if l["hard_break"] else "")+l["text"] for l in f["lines"])!=f["source"]:
+                return False
+            for line in f["lines"]:
+                x,y=line["x"],line["y"]
+                x0,y0,x1,y1=line["ink_box"]
+                if not (slot["x"]<=x0<=x1<=slot["x"]+slot["width"] and slot["y"]<=y0<=y1<=slot["y"]+slot["height"] and slot["x"]-f["size"]<=x<=slot["x"]+slot["width"] and slot["y"]-f["size"]<=y<=slot["y"]+slot["height"]+f["size"]):
+                    return False
+        # A real font allows exact remeasurement; metadata-only validation cannot prove pixel fidelity.
+        if face is not None:
+            expected=make_layout(request,face)
+            if any(report[k]!=expected[k] for k in expected):return False
+        return True
+    except (KeyError,TypeError,ValueError,IndexError):
+        return False
+
+def report_request(report):
+    return {"template":report["template"],"fields":{k:v["source"] for k,v in report["fields"].items()}}
+
+def require_report(report,face=None):
+    if not verify_report(report_request(report),report,face):
+        raise ValueError("Stale or inconsistent layout evidence")
 
 
-def svg_tree(report):
+def svg_tree(report,face=None):
+    if face is None:raise ValueError("Actual measured font required for SVG rendering")
+    require_report(report,face)
     spec = load_layouts()["templates"][report["template"]]
     tree = ET.parse(ART/spec["art"])
     root = tree.getroot()
@@ -197,11 +236,18 @@ def svg_tree(report):
 
 
 def svg_fields(tree):
-    return {node.get("data-field"):"".join(("\n" if span.get("data-hard-break") == "1" else "")+(span.text or "")
-             for span in node) for node in tree.iter() if node.get("data-field")}
+    out={}
+    for node in tree.iter():
+        key=node.get("data-field")
+        if key:
+            if key in out or node.tag!=f"{{{NS}}}text":
+                raise ValueError("Duplicate or invalid SVG field: "+key)
+            out[key]="".join(("\n" if span.get("data-hard-break")=="1" else "")+(span.text or "") for span in node)
+    return out
 
 
 def png_bytes(report, face):
+    require_report(report,face)
     spec = load_layouts()["templates"][report["template"]]
     try:
         import cairosvg
@@ -241,12 +287,18 @@ def png_bytes(report, face):
     return buf.getvalue()
 
 
-def compare_revision(before, after, allowed, before_png=None, after_png=None):
+def compare_revision(before, after, allowed, before_png=None, after_png=None, *, expected=None, face=None):
     """Check frozen artwork/layout/font/fields and optional outside-slot pixels."""
     slots=load_layouts()["templates"][before["template"]]["slots"]
     if not allowed or not set(allowed)<=set(slots):
         raise ValueError("Explicit known editable fields required")
     differences=[]
+    if expected is None or face is None:
+        return {"status":"not_verified","differences":[],"outside_box_pixels":"not_verified","visual_review":"not_verified","reason":"Expected request and actual font required"}
+    if not verify_report(expected,after,face) or not verify_report(report_request(before),before,face):
+        return {"status":"fail","differences":["content_or_evidence_mismatch"],"outside_box_pixels":"not_verified","visual_review":"not_verified"}
+    changed={k for k in slots if before["fields"][k]["source"]!=after["fields"][k]["source"]}
+    if changed!=set(allowed):differences.append("changed_fields_mismatch")
     for k in ("template","version","canvas","art_sha256","layout_sha256","font"):
         if before[k]!=after[k]:
             differences.append(k)
@@ -257,6 +309,8 @@ def compare_revision(before, after, allowed, before_png=None, after_png=None):
         raise ValueError("Both PNGs are required for pixel comparison")
     pixel_status="not_verified"
     if before_png is not None:
+        if before_png!=png_bytes(before,face) or after_png!=png_bytes(after,face):
+            return {"status":"fail","differences":["artifact_mismatch"],"outside_box_pixels":"not_verified","visual_review":"not_verified"}
         a=Image.open(io.BytesIO(before_png)).convert("RGBA")
         b=Image.open(io.BytesIO(after_png)).convert("RGBA")
         if a.size!=b.size or a.size!=(before["canvas"]["width"],before["canvas"]["height"]):
@@ -273,7 +327,7 @@ def compare_revision(before, after, allowed, before_png=None, after_png=None):
             pixel_status="fail" if nonzero else "pass"
             if nonzero:
                 differences.append("outside_edit_boxes")
-    return {"status":"fail" if differences else "pass", "differences":differences,
+    return {"status":"fail" if differences else ("pass" if pixel_status=="pass" else "not_verified"), "differences":differences,
             "outside_box_pixels":pixel_status,"visual_review":"not_verified"}
 
 
@@ -292,7 +346,7 @@ def main():
     parser.add_argument("--report",help="Optional new layout evidence JSON path")
     args=parser.parse_args()
     try:
-        req=json.loads(Path(args.request).read_text(encoding="utf-8"))
+        req=ct.load(args.request)
         paths=[Path(p).resolve() for p in [args.output,args.png,args.report] if p]
         if len(set(paths)) != len(paths) or any(p.exists() for p in paths):
             raise ValueError("Output paths must be distinct and not already exist")
@@ -300,16 +354,17 @@ def main():
             raise ValueError("Output extensions must match requested file formats")
         face=FontFace(args.font,args.font_index)
         report=make_layout(req,face)
-        tree=svg_tree(report)
+        tree=svg_tree(report,face)
         svg=ET.tostring(tree.getroot(),encoding="utf-8",xml_declaration=True)
-        if not verify_report(req,report) or svg_fields(ET.ElementTree(ET.fromstring(svg))) != req["fields"]:
+        if not verify_report(req,report,face) or svg_fields(ET.ElementTree(ET.fromstring(svg))) != req["fields"]:
             raise ValueError("Rendered content does not match source")
         png=png_bytes(report,face) if args.png else None
-        write_new(args.output,svg)
-        if args.png:
-            write_new(args.png,png)
+        outputs={args.output:svg}
+        if args.png:outputs[args.png]=png
         if args.report:
-            write_new(args.report,json.dumps(report,ensure_ascii=False,indent=2).encode("utf-8"))
+            report["artifacts"]={Path(p).name:ct.sha(data) for p,data in outputs.items()}
+            outputs[args.report]=json.dumps(report,ensure_ascii=False,indent=2).encode("utf-8")
+        ct.publish(outputs)
         print(json.dumps({"status":"rendered","text_fields":"pass","visual_review":"not_verified","font_family":face.family},ensure_ascii=False))
         return 0
     except (ValueError,OSError,TypeError,KeyError,ET.ParseError) as exc:
