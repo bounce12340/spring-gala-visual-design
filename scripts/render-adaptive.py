@@ -20,6 +20,7 @@ L=module("render-layered")
 G=module("task-gate")
 
 def render(task,face):
+    if task.get("reference") is not None:raise ValueError("Reference-based rendering requires a reviewed reference-aware artwork layer")
     G.validate_task(task)
     req=task["request"];c=req["content"];can=req["canvas"];kind=req["template"]
     if req.get("edit"):raise ValueError("Adaptive renderer creates new candidates; use bounded edit for existing images")
@@ -131,7 +132,7 @@ def render(task,face):
     else:raise ValueError("Unsupported task")
     # Explicitly reject unrendered semantic fields rather than silently omit content.
     allowed={"title","stage","notice"}
-    allowed.update({"awards","currency","award_basis"} if kind.startswith("prize-") else {"steps"} if kind=="event-flow" else {"items","direction"} if kind=="queue-guidance" else {"rules","required_text","participant_count","advancing_count","video_region"})
+    allowed.update({"awards","currency","award_basis"} if kind.startswith("prize-") else {"steps","direction"} if kind=="event-flow" else {"items","direction"} if kind=="queue-guidance" else {"rules","required_text","participant_count","advancing_count","video_region"})
     if set(c)-allowed:raise ValueError("Unsupported content fields: "+str(sorted(set(c)-allowed)))
     if "video_region" in c and kind!="game-video":raise ValueError("Video region requires game-video template")
     if c.get("award_basis"):raise ValueError("Explicit award basis needs a visible field; use notice or separate layout")

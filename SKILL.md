@@ -2,85 +2,34 @@
 name: spring-gala-visual-design
 description: 新春年會視覺設計系統。Create or revise elegant, playful, readable corporate gala visuals including event covers, game rules, flow diagrams, prize announcements, and food or queue signs. Use when asked for 年會、春酒、尾牙、抽獎、頒獎、團體遊戲、領取動線 or matching an approved gala graphic.
 metadata:
-  version: "2.3.0"
+  version: "2.4.0"
   language: zh-TW
 ---
-
 # 新春年會視覺設計系統
 Spring Gala Visual Design System
 
-## 核心規則
-- 典雅而不失可愛；簡潔而不失資訊完整。資訊優先於裝飾。
-- 預設暖米白、低裝飾密度、柔和光影；局部主題色區隔各頁。不要以更多炫光代表更高級。
-- 正式文字優先細明體／明體風格；確切字型需用合法可用字型與可控制文字的排版工具。不得假稱生成圖片使用了指定真實字型。
-- 預設繁體中文（臺灣）。品牌名稱、使用者指定文字、數字、標點、順序不得擅改。
-- 預設不使用桂冠、驚嘆式放射小圖示；如指定保留標題兩側，僅保留該兩組。避免大量星芒、彩帶、重描邊與強烈反光。
-- 以最近一次使用者確認的圖為母版；只修改指定元素，未指定者鎖定。明確要求優先於預設風格。
-- 不擅加祝福語、標語、規則、貨幣單位、獎金分配、參與人數或裝飾。
-- 一張需求對應一張獨立成品；只有明確要求才合併。
-- 年度內容與長期規範分離；不要將舊年度數據帶入新年度。
+本文件的 G0–G4 是唯一權威執行流程。歷史參考章節不得覆寫本版。優先順序：平台安全、使用者當下明確要求、資訊正確性、實際可讀性、原圖保留與系列一致、美感。
 
-## 跨 Agent 執行原則
-- 採用 Agent Skills 開放規格；不綁定特定模型、廠商、API、MCP 或外掛。根據當前環境實際提供的工具執行，不假設存在圖片工具、程式環境或檔案權限。
-- 依 [跨平台能力適配](references/agent-portability.md) 選擇原生圖像、精確排版、程式繪圖或純文字設計規格。無法產出或驗收實際圖片時明確說明，不宣稱完成。
-- 相對路徑均以技能根目錄為準；若平台不支援多檔技能，載入所需參考內容或使用自包含版本。
+## 核心設計偏好
+典雅而不失可愛，暖米白底、香檳金、柔和光影、低裝飾密度。正式文字優先細明體／明體，真實字型無法確認時揭露替代。酒紅金個人獎、藍金團體獎；局部色彩區分關卡。預設不用桂冠、驚嘆放射圖示、過多星芒、彩帶與強光；指定保留則僅保留指定組數。不自行新增祝福、規則、生肖、節慶意象、公司、日期、地點、數字或貨幣。繁體中文（臺灣）、品牌與指定文字逐字保留。資訊優先於插畫。投影字體清楚；系列以最新確認母版為準。年度事實與長期偏好分離。
 
-## 強制品質驗收（v1.2.0）
-- 每張圖及每次修正必須經過 G1 生成前資料驗證、G2 生成後實際成品驗證、G3 交付前評分與回歸驗收。依 [品質關卡](references/quality-gates.md) 執行。
-- 評分六維：資訊正確性 30、可讀性 20、風格 15、版面 15、系列一致性 10、修改精確性 10。僅真正不適用的系列／修改維度可排除並重新正規化；未驗證不等於不適用。依 [評分標準](references/evaluation-rubric.md) 記錄證據與扣分原因。
-- 正式交付必須未四捨五入分數 ≥90、未解決 Critical=0、Major=0、必要驗證全部 pass 且實際圖像已檢視。[缺失分級](references/defect-classification.md) 一票否決優先於總分；不得捏造分數或證據。
-- 依能力進行獨立 Agent 審查或自我審查，並誠實標示。[審查流程](references/reviewer-protocol.md)；[回歸檢查](references/regression-testing.md) 每次修正後重做。
-- 可按 [報告格式](schemas/qa-report.schema.json) 內部記錄；選用程式見 [工具說明](scripts/README.md)，不需安裝即可按規範人工執行。分數計算程式不代表實際視覺驗證。
-- 無法檢視或必要項目未驗證，標 not_verified；有已知錯誤則 fail。兩者都不得宣稱正式交付合格。使用者確認與 Agent 驗收獨立；僅使用者確認才標 approved。
-- 持續沉澱依 [回饋規範](references/feedback-protocol.md) 執行，不將一次性年度內容變成永久偏好，不未經授權修改或公開 repository。
+## 唯一執行順序
+### G0 — 任務隔離
+先辨識新作、原檔重用、局部修改或系列新作。建立唯一任務 ID、精確文案、數字、順序、尺寸、張數、風格、參考圖及系列 ID。修改必須取得實際原圖；記錄 editable、locked、dependent。參考圖在生成、輸出檢查及審查時須重新核對實際檔案摘要。多張獨立任務分開編譯及生成；僅明確要求才合併。平台支援時使用真正獨立的模型請求，僅傳當前 prompt、指定參考，不傳 QA 報告或其他任務。選用 [任務閘門](scripts/task-gate.py) 與 [生成適配](scripts/generation-adapter.py)。無法隔離則 not_verified，不假稱原生模型已受控。
+### G1 — 需求與資料
+選擇 [母版](references/templates.md) 與 [設計規範](references/design-system.md)，依 [資料契約](schemas/design-request.schema.json) 驗證必要及禁止欄位、金額分項、名次重疊、方向、尺寸、印刷與內容完整性。由任務推導適用性：edit 欄位決定修改，series_id、參考圖或多張使系列一致性適用。預設 zh-TW；保守語文檢查阻擋疑似簡體／非臺灣用語，不自動改寫原文；特定名稱、引文可明確列逐欄原文例外及理由。無完整語文審查不能宣稱驗證。只缺關鍵資訊才詢問。
+### G2 — 生成與實際成品檢查
+按能力選擇原生圖像、混合渲染、可控排版、私有原圖重用／局部補丁或文字規格。原檔重用不冒稱重新生成；扁平 PNG 不冒稱分層。精確文案優先分離插畫及文字、實際字型量測，拒絕缺字、溢出或難辨識字級。候選不等於已批准母版。實際檢視每張圖：題材、逐字文字、金額、數量、順序、圖示、配色、裝飾、字型、可見性、比例、DPI、影片空白及張數。投影預設 16:9，印刷按紙張與 DPI；不得拉伸裁切。放大揭露有效來源解析度。原生跑題或擅加活動事實為 Critical；阻擋、有限重試、切換備援，不冒稱成功。若工具直接顯示錯圖，立即標草稿並更正錯誤資訊。
+### G3 — 品質審查與回歸
+依 [評分](references/evaluation-rubric.md)、[缺失分級](references/defect-classification.md)、[回歸](references/regression-testing.md) 執行。權重 30/20/15/15/10/10，適用維度最低分 100/90/85/85/90/100；未四捨五入總分≥90、Critical/Major 零、必要檢查皆 pass。僅實際不適用的系列／修改維度可 N/A；未驗證為 not_verified。修改須同時驗證預期新值、確實改動、全部鎖定欄位、真實字型、成品及可信區域。設計與審查分離；單 Agent 誠實標 self-review。評分須有具體證據，已解決重大缺失須有修復證據。
+### G4 — 證據與交付
+逐張綁定任務、實際參考圖、成品摘要、版本、QA 報告及可信審查紀錄。政策計分通過不等於交付；外部可信摘要只證明相符，不證明審查真實性。無可信證據則 not_verified，不冒稱獨立審查或使用者批准。系列逐張審查再驗整組順序、張數與一致性；不得一份報告代替多張。使用者拒絕不得發布。交付指定格式，能力不足時明示未驗收草稿或規格。僅明確確認才登錄 approved master。公開包不得含私有素材、活動資料或未授權字型。不擅自安裝工具、使用付費 API 或公開資料。
 
-## 可重現視覺與混合式渲染（v1.3.0）
-- 先鎖定當前任務類型、逐字文案、數字、圖示、母版與輸出數量。不得因技能名稱自動添加生肖、梅花、燈籠、公司、時間或地點。
-- 使用 [設計參數](assets/design-tokens.json) 與 [SVG 候選母版](assets/templates/README.md) 作為可重現基礎，使用者已核准母版優先。
-- 精確文字優先可控排版，插畫與文字分層；依 [混合式渲染](references/hybrid-rendering.md) 執行。無程式環境可依規範手動操作。
-- 生成後核對完整內容契約；題材錯置或擅加活動事實屬 Critical，不得交付。候選母版不等同核准成品。
+## 工具能力適配
+核心技能平台、模型與工具中立；程式為選用依賴。圖像工具可用則按規範生成；程式可用則採 SVG/PNG/PPTX 等可控排版；僅文字則交付設計規格並明示未出圖。不可用靜態圖假裝影片可播放或可編輯。跨 Agent 原生生成、確定性渲染及原檔重用分開統計，不能用單元測試取代美感與使用者驗收。
 
-## 系統驗證與確定性備援（v2.0.0）
-- 精確文字優先以 [SVG 候選母版](assets/templates/README.md) 及可控排版完成。選用 [文字渲染工具](scripts/render-template.py) 要求所有欄位完整且拒絕多餘欄位、錯誤母版、超長文字；仍必須實際目視檢查，不得把解析成功當成成品合格。
-- 按 [系統驗證](references/system-verification.md) 分層執行：A 結構與程式、B 確定性輸出與視覺、C 跨 Agent 實測。A 不可取代 B/C。CI 與封裝均選用，不綁定特定模型。
-- 每次生成後先驗證任務身份（題材、母版、內容清單、張數），不符合直接阻擋。若同次請求有多張圖，須分別固定內容契約，不可混用提示或生成無關活動封面。
-- 如平台工具直接將未驗收圖顯示給使用者，立即標示為草稿及指出缺失；不得將它稱為合格成品。必要時切換確定性排版，仍需符合用戶指定的輸出媒介。
-- [封裝工具](scripts/build-package.py) 以固定白名單產生完整 ZIP 與單檔指令；私人素材及真實年度資料不得進入公開包。僅使用者明確批准才能更新正式母版。
-
-## 分層渲染與自適應排版（v2.1.0）
-- 既有使用者確認原圖優先；沒有真正可編輯原始檔時，不冒稱已取得分層母版。依 [母版登錄](references/master-registry.md) 管理私有參考與批准狀態。
-- [半立體候選母版](assets/layered/README.md) 提供獎金及遊戲規則；背景、插畫與文字分層。選用 [量測渲染器](scripts/render-layered.py) 以真實可用字型測量，保留原文、自然換行、拒絕缺字和超出最小字級的文字。規範見 [分層渲染](references/layered-rendering.md)。不以字元數直接推定字寬。
-- 若是修改，先固定背景與版面 SHA-256、字型、鎖定欄位及允許修改的安全盒；有 PNG 時可驗證盒外像素。只有實際比較才可說精確保留。
-- 質感與原系列一致性仍需目視驗收。候選不等於批准，程式測試不等於原生生成測試；若工具不可靠，明確標示 not_verified 並換方法。未驗收草稿不得宣稱合格。
-- 新版選用工具不增加核心技能必須依賴；無法量測／渲染則採能力分流及人工審查。跨 Agent 驗證須各自有證據。
-
-
-## 高擬真重現與私有母版（v2.2.0）
-- 先判斷重取同一成品、原圖局部修改、同系列新圖或新設計。依 [重現路由](references/fidelity-routing.md) 選擇。相同需求且使用者指定原檔重用時，核對完整內容、SHA-256、版型及尺寸，明示原檔重用，不冒稱新生成。
-- 優先使用已確認分層母版。扁平歷史 PNG 不冒稱可編輯；需改字時先準備及目視確認指定區域補丁，再以 [私有原圖工具](scripts/replay-master.py) 驗證盒外 RGBA 像素不變。補丁的文字、美感、批准證據仍需審查；候選不得自行標 approved。
-- [原創立體素材庫](assets/premium/README.md) 含六種獨立 SVG 圖示，已融入兩款公開候選母版。保持低裝飾密度與原系列優先；素材層與文字層仍分開。
-- 依 [原生生成基準](references/native-generation-benchmark.md) 分開統計原檔重用、確定性渲染與原生生成。未實測的 Agent 不標通過。G1–G3、90 分及 Critical/Major 阻擋規則維持不變。
-
-## 生成可靠性與可信驗收（v2.3.0）
-- 依 [強化規範](references/hardening-v23.md) 增加 G0 任務隔離與 G4 證據綁定；既有 G1–G3 保留。
-- 依任務專屬資料契約檢查，逐字保留指定內容。選用 [任務閘門](scripts/task-gate.py) 及 [動態候選渲染](scripts/render-adaptive.py)，實際驗證輸出尺寸、張數、DPI、內容與版面。
-- 各適用評分最低門檻為資訊100、可讀性90、風格85、版面85、系列90、修改100，總分至少90；Critical/Major 阻擋。計分通過不是證據通過。只有獨立可信審查紀錄綁定成品及任務方可正式交付；使用者拒絕不得發布。
-- 回歸必須包含預期新值、完整鎖定元素、可信母版區域及真實 PNG。不得用兩張無關圖、過期報告或未驗證雜湊宣稱通過。
-- 原生模型隔離、生成美感、跨 Agent 實測及使用者批准仍需個別證據，不能由軟體測試代替。
-
-## 執行順序
-1. G1：判斷用途（投影、印刷、社群等）及建立內容清單。優先使用當前需求和指定圖，只有缺少會實質改變成品的資訊才詢問。
-2. 選擇母版，讀取 [設計系統](references/design-system.md) 與 [標準版型](references/templates.md) 的相關章節。
-3. 對修改任務，先區分 locked / editable / dependent 元素；讀取 [工作流程](references/workflows.md)。
-4. 依工具能力執行圖片生成或修改。密集或精確文字優先考慮圖像與排版分離；若工具不能編輯局部，不保證像素級不變。
-5. G2：實際檢查輸出，對照 [驗收規範](references/quality-checklist.md)。錯誤應修正；無法修正則明確指出，不把草稿描述為完成品。
-6. G3：完成評分、缺失分級與回歸驗收，通過後交付所需尺寸與格式；多張圖逐張驗收。使用者未要求分析時，交付簡潔。
-
-## 延伸資料
-- [內容資料範例](examples/annual-event.yaml)：虛構數據，不得視為真實活動資訊。
-- [偏好與反面案例](references/preferences-and-anti-patterns.md)
-- [素材管理](assets/README.md)：使用者確認的參考圖應留在可授權使用的位置。
-- [驗收測試情境](tests/acceptance-cases.md)
-
-## 優先順序
-平台與安全規則 > 使用者明確要求 > 資訊正確性 > 實際使用與閱讀性 > 原圖保留與系列一致性 > 美學與創意。當修改與必要排版調整衝突時，僅進行最小必要調整並揭露實質差異。
+## 按需載入
+- [設計系統](references/design-system.md)、[標準版型](references/templates.md)、[偏好及反面案例](references/preferences-and-anti-patterns.md)
+- [新版執行細節](references/execution-v24.md)、[強化規範](references/hardening-v23.md)、[驗收清單](references/quality-checklist.md)
+- [混合渲染](references/hybrid-rendering.md)、[分層](references/layered-rendering.md)、[私有母版](references/master-registry.md)、[高擬真路由](references/fidelity-routing.md)
+- [跨 Agent](references/agent-portability.md)、[原生生成測試](references/native-generation-benchmark.md)、[回饋](references/feedback-protocol.md)、[工具](scripts/README.md)

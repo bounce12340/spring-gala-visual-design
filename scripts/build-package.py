@@ -13,7 +13,7 @@ REFERENCES = (
     "design-system", "templates", "workflows", "quality-checklist",
     "preferences-and-anti-patterns", "agent-portability", "quality-gates",
     "evaluation-rubric", "defect-classification", "reviewer-protocol",
-    "regression-testing", "feedback-protocol", "hybrid-rendering", "visual-examples", "system-verification", "layered-rendering", "master-registry", "fidelity-routing", "native-generation-benchmark", "hardening-v23",
+    "regression-testing", "feedback-protocol", "hybrid-rendering", "visual-examples", "system-verification", "layered-rendering", "master-registry", "fidelity-routing", "native-generation-benchmark", "hardening-v23", "execution-v24",
 )
 TEMPLATES = ("event-cover","prize-announcement","prize-ranking","game-rules",
              "game-video","event-flow","queue-guidance","general-notice")
@@ -36,7 +36,7 @@ FILES = [
     "scripts/render-layered.py", "tests/test_layered.py", "tests/visual-regression-v21.md",
     "assets/premium/README.md", *[f"assets/premium/{x}.svg" for x in ("coins","trophy","gift","tablet","megaphone","music")],
     "scripts/replay-master.py", "tests/test_replay.py", "examples/private-master-manifest.json",
-    "scripts/contracts.py", "scripts/task-gate.py", "scripts/render-adaptive.py", "scripts/normalize-print.py", "tests/test_hardening.py", "tests/defect-register-v23.md",
+    "scripts/contracts.py", "scripts/task-gate.py", "scripts/render-adaptive.py", "scripts/normalize-print.py", "tests/test_hardening.py", "tests/defect-register-v23.md", "scripts/language-review.py", "scripts/generation-adapter.py", "tests/test_execution.py", "tests/defect-register-v24.md",
 ]
 
 

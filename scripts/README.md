@@ -48,3 +48,6 @@ python scripts/replay-master.py private/manifest.json private/request.json outpu
 字型路徑及 index 依本機設定。新工具先檢查任務，單次渲染一個獨立輸出；批次須拆成不同任務並另驗整組。動態母版為簡化候選，不是高擬真生成。品質評分 CLI 回傳 policy_status；未提供可信證據，delivery_status 不得為 pass。verify_attestation 的 trusted digest 必須從獨立可信來源取得；程式不會核實人類審查真偽。公開封裝需 POSIX no-follow 支援。舊版函式 compare_revision 現要求 expected 與 face；缺少證據即 not_verified。
 
 印刷轉換：python scripts/normalize-print.py input.png output.png --paper A3 --orientation landscape --dpi 300 --report print-evidence.json 。僅等比例留白，不裁切或拉伸；原始像素不足時須明確允許放大，報告保留有效來源 DPI 與尚未驗證色彩狀態。
+
+## v2.4
+任務含參考時 compile 與 check 均須傳 --reference，修改不得缺原圖。generation-adapter.py 為選用 Python 介面，宿主提供已授權 provider callable，不能以模擬宣稱原生生成。批次逐張驗收。語文例外用 language.exceptions 的 path/text/reason，保守檢查不取代人工。

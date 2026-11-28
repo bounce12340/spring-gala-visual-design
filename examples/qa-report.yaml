@@ -1,7 +1,7 @@
-# 虛構報告；僅 policy 計算示例，非正式交付。
+# 虛構政策計分示例，非交付。
 {
   "artifact_id": "fictional-example-01",
-  "skill_version": "2.3.0",
+  "skill_version": "2.4.0",
   "review_type": "self-review",
   "visual_inspected": true,
   "series_task": true,

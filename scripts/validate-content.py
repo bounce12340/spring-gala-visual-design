@@ -38,6 +38,13 @@ def validate(data):
             errors.append("Blank field: "+path)
     walk(data)
     content = data["content"]
+    import importlib.util
+    spec=importlib.util.spec_from_file_location("gala_language",ROOT/"scripts/language-review.py")
+    lang=importlib.util.module_from_spec(spec);spec.loader.exec_module(lang)
+    try:
+        for finding in lang.review(data)["findings"]:
+            errors.append("Possible non-Taiwan Traditional Chinese: "+finding["path"])
+    except ValueError as exc:errors.append(str(exc))
     ranks=[ct.normalized(a["rank"]) for a in content.get("awards",[])]
     if len(set(ranks))!=len(ranks):errors.append("Duplicate award rank")
     # Detect explicit numeric rank interval conflicts without guessing ambiguous labels.

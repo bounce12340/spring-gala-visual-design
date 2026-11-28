@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 import json
 import uuid
+import copy
 from fractions import Fraction
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import contracts as ct
@@ -17,14 +18,16 @@ def module(name):
     m=importlib.util.module_from_spec(s);s.loader.exec_module(m);return m
 
 def compile_task(request,reference=None,task_id=None):
+    request=copy.deepcopy(request)
     errors=module("validate-content").validate(request)
     if errors:raise ValueError("; ".join(errors))
     task_id=task_id or str(uuid.uuid4())
     if not ct.nonblank(task_id):raise ValueError("Blank task ID")
     # Include only this task's data, not conversation history or previous outputs.
+    if "edit" in request and reference is None:raise ValueError("Edit requires actual reference image")
     ref=None
     if reference is not None:
-        ref={"name":Path(reference).name,"sha256":ct.sha(Path(reference).read_bytes())}
+        ref=reference_record(reference)
     payload={"task_id":task_id,"skill_version":ct.VERSION,"request":request,"reference":ref}
     prompt=make_prompt(payload)
     return {**payload,"prompt":prompt,"task_sha256":ct.sha(ct.canonical({**payload,"prompt":prompt}))}
@@ -37,6 +40,19 @@ def make_prompt(payload):
             "For dense text use separate artwork and measured text layout when available. "
             "Return the requested image only, not a report.\nTASK_JSON="+ct.canonical(payload).decode("utf-8"))
 
+def reference_record(reference):
+    from PIL import Image
+    import io
+    raw=Path(reference).read_bytes()
+    with Image.open(io.BytesIO(raw)) as im:
+        if im.format not in {"PNG","JPEG"} or getattr(im,"n_frames",1)!=1:raise ValueError("Reference must be one PNG/JPEG")
+        im.load()
+        return {"name":Path(reference).name,"sha256":ct.sha(raw),"size":list(im.size),"format":im.format}
+
+def applicability(task):
+    r=task["request"]
+    return {"edit_task":"edit" in r,"series_task":bool(r.get("series_id") or task["reference"] is not None or r["constraints"]["output_count"]>1)}
+
 def validate_task(task,reference=None):
     if set(task)!={"task_id","skill_version","request","reference","prompt","task_sha256"} or task["skill_version"]!=ct.VERSION:
         raise ValueError("Invalid task envelope")
@@ -44,13 +60,17 @@ def validate_task(task,reference=None):
     if task["prompt"]!=make_prompt(payload):raise ValueError("Noncanonical task prompt")
     if task["task_sha256"]!=ct.sha(ct.canonical({**payload,"prompt":task["prompt"]})):raise ValueError("Task digest mismatch")
     if not ct.nonblank(task["task_id"]):raise ValueError("Blank task ID")
-    if reference is not None and (task["reference"] is None or task["reference"]["sha256"]!=ct.sha(Path(reference).read_bytes())):raise ValueError("Reference asset mismatch")
+    if task["reference"] is not None:
+        if reference is None:raise ValueError("Actual reference required")
+        actual=reference_record(reference)
+        if any(actual[k]!=task["reference"][k] for k in ("sha256","size","format")):raise ValueError("Reference asset mismatch")
+    elif reference is not None or "edit" in task["request"]:raise ValueError("Unexpected or missing reference")
     errors=module("validate-content").validate(task["request"])
     if errors:raise ValueError("; ".join(errors))
 
-def check_exports(task, files):
+def check_exports(task, files, *, reference=None):
     from PIL import Image
-    validate_task(task)
+    validate_task(task,reference)
     canvas=task["request"]["canvas"]
     if len(files)!=task["request"]["constraints"]["output_count"]:raise ValueError("Wrong output count")
     if len({Path(p).resolve() for p in files})!=len(files) or len({Path(p).name for p in files})!=len(files):raise ValueError("Duplicate output identity")
@@ -73,8 +93,11 @@ def check_exports(task, files):
     if len({a["sha256"] for a in artifacts})!=len(artifacts):raise ValueError("Duplicate output bytes")
     return artifacts
 
-def bind_evidence(task,report,files):
-    artifacts=check_exports(task,files)
+def bind_evidence(task,report,files,*,reference=None):
+    artifacts=check_exports(task,files,reference=reference)
+    if len(artifacts)!=1:raise ValueError("Per-artifact QA required; split batch into independent tasks")
+    for k,v in applicability(task).items():
+        if report.get(k) is not v:raise ValueError("Report applicability mismatch: "+k)
     policy=module("evaluate-quality").evaluate(report)
     if policy["policy_status"]!="pass" or report["user_approval"]=="rejected":
         return {"policy_status":policy["policy_status"],"evidence_status":"not_verified","delivery_status":"fail"}
@@ -85,8 +108,8 @@ def bind_evidence(task,report,files):
             "expected_binding":expected,"report_sha256":ct.sha(ct.canonical(report)),"artifacts":artifacts,
             "reason":"Independent trusted review attestation required; binding alone does not prove content"}
 
-def verify_attestation(task,report,files,attestation,*,trusted_attestation_sha256):
-    bound=bind_evidence(task,report,files)
+def verify_attestation(task,report,files,attestation,*,trusted_attestation_sha256,reference=None):
+    bound=bind_evidence(task,report,files,reference=reference)
     if bound["delivery_status"]=="fail":return bound
     if not ct.valid_hash(trusted_attestation_sha256) or ct.sha(ct.canonical(attestation))!=trusted_attestation_sha256:
         raise ValueError("Attestation digest does not match independent trusted record")
@@ -103,14 +126,14 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     subs=p.add_subparsers(dest="command",required=True)
     c=subs.add_parser("compile");c.add_argument("request");c.add_argument("output");c.add_argument("--reference")
-    v=subs.add_parser("check");v.add_argument("task");v.add_argument("files",nargs="+")
+    v=subs.add_parser("check");v.add_argument("task");v.add_argument("files",nargs="+");v.add_argument("--reference")
     a=p.parse_args()
     try:
         if a.command=="compile":
             task=compile_task(ct.load(a.request),a.reference)
             ct.publish({a.output:ct.canonical(task)})
             print(json.dumps({"task_sha256":task["task_sha256"],"status":"compiled"},ensure_ascii=False))
-        else:print(json.dumps(check_exports(ct.load(a.task),a.files),ensure_ascii=False))
+        else:print(json.dumps(check_exports(ct.load(a.task),a.files,reference=a.reference),ensure_ascii=False))
         return 0
     except (ValueError,OSError,KeyError,TypeError) as e:
         print(str(e),file=sys.stderr);return 2

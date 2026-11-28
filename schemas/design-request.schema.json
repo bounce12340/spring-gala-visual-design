@@ -291,7 +291,8 @@
             "type": "string",
             "minLength": 1
           },
-          "uniqueItems": true
+          "uniqueItems": true,
+          "minItems": 1
         },
         "dependent": {
           "type": "array",
@@ -302,7 +303,11 @@
           "uniqueItems": true
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "required": [
+        "locked",
+        "editable"
+      ]
     },
     "constraints": {
       "type": "object",
@@ -323,6 +328,48 @@
         }
       },
       "additionalProperties": false
+    },
+    "series_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "locale": {
+          "enum": [
+            "zh-TW",
+            "verbatim"
+          ]
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "text",
+              "reason"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
     }
   },
   "allOf": [
@@ -339,7 +386,14 @@
           "content": {
             "required": [
               "title"
-            ]
+            ],
+            "propertyNames": {
+              "enum": [
+                "title",
+                "stage",
+                "notice"
+              ]
+            }
           }
         }
       }
@@ -358,7 +412,17 @@
             "required": [
               "title",
               "rules"
-            ]
+            ],
+            "propertyNames": {
+              "enum": [
+                "title",
+                "stage",
+                "rules",
+                "participant_count",
+                "advancing_count",
+                "notice"
+              ]
+            }
           }
         }
       }
@@ -378,7 +442,18 @@
               "title",
               "rules",
               "video_region"
-            ]
+            ],
+            "propertyNames": {
+              "enum": [
+                "title",
+                "stage",
+                "rules",
+                "participant_count",
+                "advancing_count",
+                "notice",
+                "video_region"
+              ]
+            }
           }
         }
       }
@@ -397,7 +472,21 @@
             "required": [
               "title",
               "steps"
-            ]
+            ],
+            "propertyNames": {
+              "enum": [
+                "title",
+                "stage",
+                "steps",
+                "notice",
+                "direction"
+              ]
+            },
+            "properties": {
+              "direction": {
+                "const": "left-to-right"
+              }
+            }
           }
         }
       }
@@ -416,7 +505,17 @@
             "required": [
               "title",
               "awards"
-            ]
+            ],
+            "propertyNames": {
+              "enum": [
+                "title",
+                "stage",
+                "awards",
+                "currency",
+                "award_basis",
+                "notice"
+              ]
+            }
           }
         }
       }
@@ -435,7 +534,17 @@
             "required": [
               "title",
               "awards"
-            ]
+            ],
+            "propertyNames": {
+              "enum": [
+                "title",
+                "stage",
+                "awards",
+                "currency",
+                "award_basis",
+                "notice"
+              ]
+            }
           }
         }
       }
@@ -455,7 +564,16 @@
               "title",
               "direction",
               "items"
-            ]
+            ],
+            "propertyNames": {
+              "enum": [
+                "title",
+                "stage",
+                "direction",
+                "items",
+                "notice"
+              ]
+            }
           }
         }
       }
@@ -474,7 +592,15 @@
             "required": [
               "title",
               "required_text"
-            ]
+            ],
+            "propertyNames": {
+              "enum": [
+                "title",
+                "stage",
+                "required_text",
+                "notice"
+              ]
+            }
           }
         }
       }

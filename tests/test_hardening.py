@@ -169,7 +169,10 @@ class SecurityTests(unittest.TestCase):
     def test_task_binding(self):
         with tempfile.TemporaryDirectory() as d:
             r=req("event-cover",{"title":"活動"});task=G.compile_task(r);p=Path(d)/"a.png";Image.new("RGB",(1600,900),"white").save(p)
-            q=fixture("qa-report.json");b=G.bind_evidence(task,q,[p]);self.assertEqual(b["delivery_status"],"not_verified")
+            q=fixture("qa-report.json");q.update(edit_task=False,series_task=False)
+            for key in ("editing_precision","series_consistency"):q["scores"][key].update(status="not_applicable",score=None,evidence="single new task")
+            for key in ("locked_elements","series_consistency"):q["verification"][key].update(status="not_applicable",evidence="single new task")
+            b=G.bind_evidence(task,q,[p]);self.assertEqual(b["delivery_status"],"not_verified")
             att={**b["expected_binding"],"skill_version":ct.VERSION,"report_sha256":b["report_sha256"],"status":"pass","reviewer":"fictional test reviewer","evidence":"synthetic protocol fixture"}
             digest=ct.sha(ct.canonical(att))
             self.assertEqual(G.verify_attestation(task,q,[p],att,trusted_attestation_sha256=digest)["delivery_status"],"pass")
