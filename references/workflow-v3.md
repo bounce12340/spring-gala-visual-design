@@ -60,8 +60,10 @@ Whole-layout or field-structure changes are new designs.
 An edit requires actual changed pixels and unchanged pixels outside declared
 regions. Every changed field's region must change. These checks do not read text.
 The reviewer must compare visible target values and unchanged content. Region
-locations remain operator-supplied correspondence unless measured reproduction
-establishes them.
+locations are operator-supplied. Measured source reproduction establishes that
+the source request and font reproduce the reference pixels; it does not match
+each supplied region to the field's measured layout bounds. Inspect those
+field/region correspondences and unchanged content explicitly.
 
 The measured backend regenerates the source with the actual font and requires
 exact decoded-pixel equality with the reference before rendering the target.

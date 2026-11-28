@@ -13,6 +13,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 ENTRY = ROOT / "scripts" / "gala.py"
+sys.path.insert(0, str(ROOT / "scripts"))
+from gala import __version__ as ENGINE_VERSION
 
 
 class CliTests(unittest.TestCase):
@@ -123,7 +125,7 @@ class CliTests(unittest.TestCase):
         result = subprocess.run([sys.executable, "-m", "gala", "--version"], env=env,
                                 capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(result.stdout.strip(), "3.0.0")
+        self.assertEqual(result.stdout.strip(), ENGINE_VERSION)
 
     def test_batch_creation_preserves_order_and_requires_member_reviews(self):
         request = json.loads(self.request.read_text())

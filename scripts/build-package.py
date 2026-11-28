@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Build standalone instructions and deterministic allowlisted package."""
+import ast
+import posixpath
 import re
 import os
 import stat
 import tempfile
 import zipfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
+from urllib.parse import quote, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "dist"
+REPOSITORY = "https://github.com/bounce12340/spring-gala-visual-design"
+RAW_REPOSITORY = "https://raw.githubusercontent.com/bounce12340/spring-gala-visual-design"
 REFERENCES = (
     "design-system", "templates", "workflows", "quality-checklist",
     "preferences-and-anti-patterns", "agent-portability", "quality-gates",
@@ -42,8 +47,86 @@ FILES = [
     "scripts/gala.py",
     *[f"scripts/gala/{name}.py" for name in ("__init__", "__main__", "legacy", "model", "artifacts", "backends", "reviews", "store", "workflow", "cli")],
     *[f"tests/test_v3_{name}.py" for name in ("artifacts", "model", "store", "workflow", "cli", "batch", "regressions")],
-    "examples/v3-game.json", "tests/defect-disposition-v3.md", "tests/verification-v3.0.0.md",
+    "examples/v3-game.json", "tests/defect-disposition-v3.md", "tests/verification-v3.0.0.md", "tests/verification-v3.0.1.md",
 ]
+
+
+def package_version(data):
+    """Read gala.__version__ from the packaged source without executing it."""
+    source = ast.parse(data["scripts/gala/__init__.py"].decode("utf-8"))
+    versions = [ast.literal_eval(node.value) for node in source.body
+                if isinstance(node, ast.Assign)
+                and any(isinstance(target, ast.Name) and target.id == "__version__"
+                        for target in node.targets)]
+    if len(versions) != 1 or not isinstance(versions[0], str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", versions[0]):
+        raise ValueError("One literal gala.__version__ is required for versioned package links")
+    return versions[0]
+
+
+def versioned_links(text, source_path, version, files):
+    """Preserve inline resource links when relocating source Markdown into one file.
+
+    Relative paths are resolved from the original document, including fragment-only
+    links. Directory targets use GitHub's tree view; files use its blob view.
+    Only allowlisted resources are linkable, so the portable document cannot point
+    at a missing or privately excluded local file. External links stay untouched.
+    """
+    pattern = re.compile(r"(?P<open>!?\[[^\]\n]*\]\()(?P<target><[^>\n]*>|[^\s)\n]+)(?P<title>\s+(?:\"[^\"]*\"|'[^']*'))?(?P<close>\))")
+
+    def convert(match):
+        destination = match["target"]
+        bracketed = destination.startswith("<") and destination.endswith(">")
+        raw = destination[1:-1] if bracketed else destination
+        parsed = urlsplit(raw)
+        if parsed.scheme or parsed.netloc:
+            return match.group(0)
+        local = unquote(parsed.path)
+        if local.startswith("/") or "\\" in local:
+            raise ValueError("Unsafe local Markdown link: " + raw)
+        resolved = posixpath.normpath(posixpath.join(str(PurePosixPath(source_path).parent), local)) if local else source_path
+        if resolved == ".." or resolved.startswith("../"):
+            raise ValueError("Local Markdown link escapes the package: " + raw)
+        if resolved in files:
+            view = "blob"
+        elif resolved == "." or any(path.startswith(resolved.rstrip("/") + "/") for path in files):
+            view = "tree"
+        else:
+            raise ValueError("Local Markdown link is not a packaged resource: " + source_path + " -> " + raw)
+        url = f"{REPOSITORY}/{view}/v{version}"
+        if resolved != ".":
+            url += "/" + quote(resolved, safe="/")
+        if parsed.query:
+            url += "?" + parsed.query
+        if parsed.fragment:
+            url += "#" + parsed.fragment
+        if bracketed:
+            url = "<" + url + ">"
+        return match["open"] + url + (match["title"] or "") + match["close"]
+
+    return pattern.sub(convert, text)
+
+
+def standalone_document(data):
+    version = package_version(data)
+    tag = "v" + version
+    entrypoint = versioned_links(data["SKILL.md"].decode("utf-8"), "SKILL.md", version, data)
+    frontmatter = re.match(r"\A---\r?\n.*?\r?\n---(?:\r?\n|$)", entrypoint, re.DOTALL)
+    if frontmatter is None:
+        raise ValueError("Standalone entrypoint requires YAML frontmatter")
+    resources = (
+        f"\n## Standalone runtime resources ({tag})\n\n"
+        "This file embeds the core instructions and selected references. Download the matching "
+        "runtime package for scripts, schemas, examples and assets.\n\n"
+        f"- [Runtime ZIP]({REPOSITORY}/releases/download/{tag}/spring-gala-visual-design.zip)\n"
+        f"- [Versioned source]({REPOSITORY}/tree/{tag})\n"
+        f"- [Design request schema]({RAW_REPOSITORY}/{tag}/schemas/design-request.schema.json)\n\n"
+    )
+    standalone = entrypoint[:frontmatter.end()] + resources + entrypoint[frontmatter.end():]
+    standalone += "\n\n## Single-file use\nThe text references below are embedded; use the versioned links for other resources. Without an execution environment, follow the skill's specification-only path.\n"
+    for name in STANDALONE_REFERENCES:
+        source_path = f"references/{name}.md"
+        standalone += "\n\n---\n\n" + versioned_links(data[source_path].decode("utf-8"), source_path, version, data)
+    return standalone
 
 
 def build(root=ROOT, out=OUT):
@@ -71,14 +154,8 @@ def build(root=ROOT, out=OUT):
                     raise ValueError("Unsafe nonregular or hard-linked package entry")
                 return stream.read()
         finally:os.close(fd)
-    def unlink_local(text):
-        return re.sub(r"\[([^\]]+)\]\(([^)]+)\)",
-                      lambda m: m.group(0) if m[2].startswith("https://") else m[1], text)
     data={p:read(p) for p in FILES}
-    standalone = unlink_local(data["SKILL.md"].decode("utf-8"))
-    standalone += "\n\n## 單檔使用說明\n以下附上文字規範；SVG、JSON 與程式未內嵌，選用工具請從公開套件取得。無工具可按規則手動執行。\n"
-    for name in STANDALONE_REFERENCES:
-        standalone += "\n\n---\n\n" + unlink_local(data[f"references/{name}.md"].decode("utf-8"))
+    standalone = standalone_document(data)
     if any((out/n).is_symlink() for n in ("SKILL.standalone.md","spring-gala-visual-design.zip")):raise ValueError("Symlinked output file")
     (out/"SKILL.standalone.md").write_text(standalone, encoding="utf-8")
     target = out/"spring-gala-visual-design.zip"

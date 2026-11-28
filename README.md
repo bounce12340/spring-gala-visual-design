@@ -1,6 +1,6 @@
 # Spring Gala Visual Design System
 
-**v3.0.0 — one executable workflow, explicit evidence.**
+**v3.0.1 — one executable workflow, explicit evidence.**
 
 A portable design skill and optional local Python toolkit for corporate gala
 graphics: event covers, game rules, video placeholders, event flows, prize
@@ -91,8 +91,9 @@ The deterministic ZIP uses an explicit allowlist and excludes private data,
 local run databases, generated artwork and fonts. The standalone skill includes
 current operational references rather than concatenating historical workflows.
 CI runs tests on Python 3.10 and 3.12 and smoke-tests the extracted package.
-See [v3 verification](tests/verification-v3.0.0.md) for measured results and
-[defect disposition](tests/defect-disposition-v3.md) for the scope of fixes.
+See [v3.0.1 skill revalidation](tests/verification-v3.0.1.md), the
+[v3.0.0 baseline](tests/verification-v3.0.0.md), and
+[defect disposition](tests/defect-disposition-v3.md) for measured results and scope.
 
 ## Practical boundaries
 

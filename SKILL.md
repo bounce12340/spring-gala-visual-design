@@ -2,7 +2,7 @@
 name: spring-gala-visual-design
 description: Create and revise corporate gala graphics, including game rules, prize announcements, event flows and food queue signs. Use for 年會、春酒、尾牙、抽獎、頒獎、遊戲規則、領取動線 and matching an approved gala graphic.
 metadata:
-  version: "3.0.0"
+  version: "3.0.1"
   language: zh-TW
 ---
 # Spring Gala Visual Design System

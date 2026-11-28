@@ -1,5 +1,15 @@
 # 版本紀錄（Changelog）
 
+## 3.0.1 — Standalone resource discovery and precise guarantees
+
+- Added version-pinned package, source and schema locators to the standalone skill.
+- Preserved local resource references as resolvable version-pinned links instead
+  of leaving names that a fresh host could not locate.
+- Clarified that reproducing source pixels does not independently verify the
+  caller-supplied association between field names and edit-region coordinates.
+- Revalidated the saved skill, deterministic release package and actual local
+  artwork workflow without inferring native-model quality or user approval.
+
 ## 3.0.0 — Managed workflow architecture
 
 - Replaced optional orchestration with one persistent Pipeline and shared CLI/API.
